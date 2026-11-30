@@ -19,9 +19,39 @@ pip install -r requirements.txt
 python scripts/smoke_test.py               # first check against the live server
 python scripts/water_check.py              # one lettuce cycle with the irrigation controller
 python scripts/atmosphere_fault_check.py   # temperature/CO2 fault scenarios, PASS/FAIL per scenario
+python scripts/sensor_safety_check.py      # falsification against the sensor safety requirements
 pytest                                     # offline tests (no server needed)
 pytest -m live                             # tests against the live server
 ```
+
+## Final demo
+
+```bash
+python scripts/final_demo.py               # live BioSim, about 5 s
+python scripts/final_demo.py --fake        # no server
+```
+
+The heater burns out at tick 300 for 72 h. The run is done twice with the same sensors, monitor and controllers, once without `safety.FailSafeSupervisor` and once with it. Live BioSim, 2026-11-30:
+
+| | Cabin temperature | Safety requirements failed |
+|---|---|---|
+| Without fail-safe | −31.5 .. 27.1 °C | SSR-01, SSR-22, SSR-23, SSR-30 |
+| With fail-safe | 19.5 .. 23.8 °C | none |
+
+With the fail-safe, the supervisor goes to EMERGENCY within 4 h and drives the lamps up to about 2.2 kW as backup heat, sized by the control barrier function.
+
+## Status (2026-11-30)
+
+`pytest`: 278 passed, 4 expected failures. `pytest -m live`: 4 passed. All `scripts/` run against live BioSim.
+
+Known limitations:
+
+- **No cooling.** At full LED light (729 W) the cabin reaches about 29 °C on warm days, above the 18–25 °C growth band (SSR-30). The fail-safe harness and `atmosphere_fault_check.py` therefore run the lamps at 200 W.
+- **CO2 injector stuck open can't be stopped in software** (F-1). Allocated to a hardware isolation valve.
+- **Temperature sensor bias during a heater burnout is not flagged** (F-3).
+- **Return to NOMINAL (SSR-25).** On live BioSim, the falsifier found 9 cases where the supervisor stays out of NOMINAL more than 30 h after a partial heater fault (54–90 % output) clears. Cabin safety held in all of them.
+- **Dust storms over about 14 days.** The battery reaches its reserve, the heater is starved, and the cabin freezes whatever the lamps do (`results/storm_run.md`).
+- **`atmosphere_fault_check.py` heater burnout fails by design.** It runs without the fail-safe. `final_demo.py` shows the same fault with it.
 
 ## Water and irrigation
 
@@ -127,6 +157,10 @@ All faults go into the log, so detection can be scored against them.
 | `scripts/water_check.py` | Live check: one cycle, estimator scored against BioSim's true reservoir. |
 | `scripts/atmosphere_fault_check.py` | Live check: one run per temperature/CO2/heater fault, scored for detection and cabin safety. Exits 1 if any scenario fails. `--fake` for FakePlant. |
 | `plant_next_steps.md` | Open decisions for the thermal model and plant coupling. |
+| `sensor_safety_requirements.md` | Sensor safety requirements (STL), hazard analysis and fail-safe protocols. |
+| `safety/` | STL robustness monitor, the requirements as code, `SensorGuard` and `FailSafeSupervisor`. |
+| `scripts/final_demo.py` | Final presentation demo: heater burnout with and without the fail-safe. |
+| `scripts/sensor_safety_check.py` | Falsification search over fault schedules against the safety requirements. Exits 1 on a counterexample. |
 
 ## Things that will bite you
 

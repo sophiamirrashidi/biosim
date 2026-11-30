@@ -18,12 +18,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from controllers import IrrigationController  # noqa: E402
-from interface import BioSimClient, BioSimPlant, Fault, TickLogger, run  # noqa: E402
+from interface import BioSimClient, BioSimPlant, FakePlant, Fault, TickLogger, run  # noqa: E402
 from interface import bindings  # noqa: E402
 
 
 def co2_and_lamps(obs):
-    return {"cmd.co2_inject_mol": 0.6 if obs["gh.co2_ppm"] < 1200 else 0.0, "cmd.crop_power_W": 10.0}
+    return {"cmd.co2_inject_mol": 0.6 if obs["gh.co2_ppm"] < 1200 else 0.0, "cmd.crop_power_W": FakePlant.FULL_LIGHT_W}
 
 
 def main() -> int:
