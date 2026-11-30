@@ -6,7 +6,7 @@ from interface import FakePlant, Fault, TickLogger, run
 
 
 def atmo(obs):
-    return {"cmd.crop_power_W": 10.0, "cmd.co2_inject_mol": 0.6 if obs["gh.co2_ppm"] < 1200 else 0.0}
+    return {"cmd.crop_power_W": FakePlant.FULL_LIGHT_W, "cmd.co2_inject_mol": 0.6 if obs["gh.co2_ppm"] < 1200 else 0.0}
 
 
 def drawn(log):

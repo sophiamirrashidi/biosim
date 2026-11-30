@@ -34,7 +34,7 @@ TRUE_KEY = "crop.s0.reservoir_L"
 
 def atmosphere(obs: Dict[str, Any]) -> Dict[str, float]:
     mol = (1200.0 - obs["gh.co2_ppm"]) * 1e-6 * 2050.0
-    return {"cmd.crop_power_W": 10.0, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
+    return {"cmd.crop_power_W": FakePlant.FULL_LIGHT_W, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
 
 
 def run_cycle(plant, ticks: int = N_TICKS) -> List[Dict[str, Any]]:
