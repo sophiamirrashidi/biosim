@@ -42,7 +42,7 @@ def atmosphere(obs: Dict[str, Any]) -> Dict[str, float]:
     # CO2 held near 1200 ppm; without it the crop empties the greenhouse by ~tick 290
     co2 = obs.get("gh.co2_ppm")
     mol = 0.0 if co2 is None else (1200.0 - co2) * 1e-6 * 2050.0
-    return {"cmd.crop_power_W": 200.0, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
+    return {"cmd.crop_power_W": FakePlant.FULL_LIGHT_W, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
 
 
 def run_scenario(make_plant, faults: List[Fault], n_ticks: int, seed: int = 42) -> List[Dict[str, Any]]:

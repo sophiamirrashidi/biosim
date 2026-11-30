@@ -56,6 +56,7 @@ COMMAND_BINDINGS: Dict[str, List[FlowTarget]] = {
     "cmd.recycler_power_W": [FlowTarget(RECYCLER, "consumers", "Power")],
     "cmd.heater_W":         [FlowTarget(HEATER, "consumers", "Power")],
     "cmd.isru_co2_mol":     [],
+    "cmd.radiator_frac":    [],
 }
 assert set(COMMAND_BINDINGS) == set(COMMAND_KEYS)
 

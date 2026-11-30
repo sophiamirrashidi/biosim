@@ -1,5 +1,28 @@
 # Dust storm runs: lighting control in the full system
 
+## Rerun 2026-11-30: with the radiator and storm mode
+
+The greenhouse now has a radiator (`cmd.radiator_frac`). The HVAC heats to 22 °C and cools above 23.5 °C. In storm mode, when the last sol's solar peak is under 5 kW or the battery is under 80 kWh, it cools only above 29 °C, so the cabin keeps the lamps' daytime heat for the night. Same script, live BioSim, controller v2.
+
+| Scenario | Harvest | PPF | Dark h | Heater short h | Battery min | Temperature |
+|---|---:|---:|---:|---:|---:|---|
+| No storm | 32.6 kg | 295 | 0 | 0 | 95.3 kWh | 21.2–24.7 °C |
+| Early 14-day storm, fixed lamps | 32.0 kg | 295 | 0 | 0 | 10.6 kWh | 21.0–28.3 °C |
+| Early 14-day storm, controller v2 | 31.5 kg | 288 | 0 | 0 | 13.9 kWh | 21.1–28.3 °C |
+| Late 14-day storm, fixed lamps | 30.7 kg | 295 | 0 | 0 | 23.7 kWh | 21.2–28.3 °C |
+| Late 14-day storm, controller v2 | 31.3 kg | 287 | 0 | 0 | 31.4 kWh | 21.2–28.3 °C |
+| Early 21-day storm, fixed lamps | 16.7 kg | 227 | 153 | 153 | 5.0 kWh | −17.9–28.3 °C |
+| Early 21-day storm, controller v2 | 16.9 kg | 221 | 146 | 146 | 5.0 kWh | −17.8–28.3 °C |
+
+- **No storm:** the cabin stays in the 18–25 °C growth band, and harvest rose from 29.7 to 32.6 kg.
+- **14-day storms:** still no dark hours and no heater shortfall. Harvest is 30.7–32.0 kg, up from 29.5–30.6 kg. The battery runs lower than before (10.6–31.4 vs 20.5–37.3 kWh) but stays above the 5 kWh reserve.
+- **Storm mode is what makes this work.** With cooling at 23.5 °C all the time, the early 14-day storm drained the battery to its reserve and starved the heater for 14–34 h. The cabin had been dumping the afternoon heat that used to carry it through the night.
+- **21-day storms are unchanged:** the battery reaches its reserve and the cabin freezes whatever the lamps or radiator do.
+
+The sections below are the original 2026-11-24 runs, before the radiator.
+
+## Original runs
+
 Run 2026-11-24 with `scripts/storm_run.py` against the Docker BioSim server (LED lamps, current main).
 
 Each run is one 700-tick lettuce cycle on `HybridPlant` (BioSim plus the thermal model), with every subsystem in the loop:

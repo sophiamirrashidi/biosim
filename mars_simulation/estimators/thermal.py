@@ -19,6 +19,7 @@ import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from interface.loop import merge_commands
+from thermal.model import GreenhouseThermalModel
 
 
 class ThermalEstimator:
@@ -59,14 +60,16 @@ class ThermalEstimator:
         crop_power_W: float,
         heater_power_W: float,
         dt_hours: float = 1.0,
+        radiator_frac: float = 0.0,
     ) -> float:
         """Propagates thermal ODE and sensor lag forward."""
         t_ext = self.outside_temp_C(hour)
         q_in = (self.LAMP_HEAT_FRACTION * max(0.0, crop_power_W)) + max(0.0, heater_power_W)
-        t_eq = t_ext + (q_in / self.UA)
+        ua = GreenhouseThermalModel.effective_ua(self.temp_C, t_ext, radiator_frac, self.UA)
+        t_eq = t_ext + (q_in / ua)
 
         dt_sec = dt_hours * 3600.0
-        k = self.UA / self.C
+        k = ua / self.C
         self.temp_C = t_eq + (self.temp_C - t_eq) * math.exp(-k * dt_sec)
 
         # First-order sensor thermal lag response
@@ -599,6 +602,7 @@ class AtmosphereTemperatureMonitor:
         next_cmd_heater = float(commands.get("cmd.heater_W", 0.0))
         next_cmd_crop = float(commands.get("cmd.crop_power_W", 200.0))
         next_cmd_co2 = float(commands.get("cmd.co2_inject_mol", 0.0))
+        next_radiator = float(commands.get("cmd.radiator_frac", 0.0))
 
         if "heater_burnout" in faults:
             effective_heater_power = 0.0
@@ -615,7 +619,8 @@ class AtmosphereTemperatureMonitor:
             effective_co2_inject = next_cmd_co2
 
         next_hour = (hour + 1.0) % self.thermal_est.MARS_SOL_HOURS
-        self.thermal_est.step(hour=next_hour, crop_power_W=next_cmd_crop, heater_power_W=effective_heater_power)
+        self.thermal_est.step(hour=next_hour, crop_power_W=next_cmd_crop, heater_power_W=effective_heater_power,
+                              radiator_frac=next_radiator)
         if not self._gas_measured:
             self.gas_est.step(
                 injected_co2_mol=effective_co2_inject,

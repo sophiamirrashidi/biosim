@@ -46,7 +46,7 @@ def detection_layers():
 def hold_co2(obs: Dict[str, Any]) -> Dict[str, float]:
     co2 = obs.get("gh.co2_ppm")
     mol = 0.0 if co2 is None else (1200.0 - co2) * 1e-6 * 2050.0
-    return {"cmd.crop_power_W": 200.0, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
+    return {"cmd.crop_power_W": FakePlant.FULL_LIGHT_W, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
 
 
 def run_with(faults: Sequence[Fault]) -> List[Dict[str, Any]]:

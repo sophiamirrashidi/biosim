@@ -150,6 +150,7 @@ class FakePlant:
             "cmd.recycler_power_W": 0.0,
             "cmd.heater_W": 0.0,
             "cmd.isru_co2_mol": 0.0,
+            "cmd.radiator_frac": 0.0,
         }
         self.temp_C = 22.0
         self.last = {
@@ -357,6 +358,7 @@ class HybridPlant:
             hour=hour,
             lamp_power_W=crop_power,
             heater_power_W=heater_power,
+            radiator_frac=self._last_cmd.get("cmd.radiator_frac", 0.0),
         )
 
         self._sync_temperature()
