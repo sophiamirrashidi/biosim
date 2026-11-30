@@ -9,7 +9,10 @@ class GreenhouseThermalModel:
     """Lumped-parameter thermal model for a Martian bioregenerative greenhouse.
 
     Governing Energy Balance ODE:
-        C_th * (dT_in / dt) = Q_lamp + Q_heater + Q_biogenic - UA * (T_in - T_mars(t))
+        C_th * (dT_in / dt) = Q_lamp + Q_heater + Q_biogenic - (UA + u * UA_rad) * (T_in - T_mars(t))
+
+    u in [0, 1] is the radiator louver opening (cmd.radiator_frac). The radiator loop dumps cabin
+    heat to the exterior, so it only works while the cabin is warmer than outside.
 
     Physical Parameters:
         C_th: 1,771,225 J/K (effective thermal capacitance of structural shell, cabin air & water buffers)
@@ -26,6 +29,7 @@ class GreenhouseThermalModel:
     # Heat conversion fractions
     LAMP_HEAT_FRACTION = 0.90    # 90% of electric lamp power dissipates as heat
     HEATER_EFFICIENCY = 1.00     # Electric resistive heating efficiency
+    RADIATOR_UA_MAX = 200.0      # W/K with the louvers fully open; sheds ~650 W of lamp heat at the warmest hour
 
     # Mars Sol parameters
     MARS_SOL_HOURS = 24.65
@@ -49,7 +53,15 @@ class GreenhouseThermalModel:
         phase = (2.0 * math.pi / self.MARS_SOL_HOURS) * (hour_in_sol - self.PEAK_HOUR)
         return self.T_MEAN_C + self.T_AMP_C * math.cos(phase)
 
-    def step(self, hour: float, lamp_power_W: float, heater_power_W: float, biogenic_power_W: float = 0.0) -> float:
+    @classmethod
+    def effective_ua(cls, temp_C: float, outside_C: float, radiator_frac: float = 0.0, ua: float = UA) -> float:
+        """Hull plus radiator conductance (W/K). The radiator can't pump heat in from a warmer exterior."""
+        if temp_C <= outside_C:
+            return ua
+        return ua + min(1.0, max(0.0, radiator_frac)) * cls.RADIATOR_UA_MAX
+
+    def step(self, hour: float, lamp_power_W: float, heater_power_W: float, biogenic_power_W: float = 0.0,
+             radiator_frac: float = 0.0) -> float:
         """Advance greenhouse temperature by one simulation step (1 hour).
 
         Uses analytical exponential integration for unconditional numerical stability:
@@ -62,12 +74,13 @@ class GreenhouseThermalModel:
         heater_heat_W = self.HEATER_EFFICIENCY * max(0.0, heater_power_W)
         q_in = lamp_heat_W + heater_heat_W + biogenic_power_W
 
-        if self.ua <= 0.0:
+        ua = self.effective_ua(self.temp_C, outside_C, radiator_frac, self.ua)
+        if ua <= 0.0:
             delta_t = (q_in * self.TICK_SECONDS) / self.c_th
             self.temp_C += delta_t
         else:
-            k = self.ua / self.c_th
-            t_eq = outside_C + (q_in / self.ua)
+            k = ua / self.c_th
+            t_eq = outside_C + (q_in / ua)
             decay = math.exp(-k * self.TICK_SECONDS)
             self.temp_C = t_eq + (self.temp_C - t_eq) * decay
 

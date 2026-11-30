@@ -93,6 +93,7 @@ To guarantee that $T_{\text{in}}(t) \ge T_{\min} = 7.0^\circ\text{C}$ under wors
 $$C_{\text{th}} \frac{dT_{\text{in}}}{dt} = \eta_{\text{lamp}} P_{\text{lamp}} + \eta_{\text{heat}} P_{\text{heater}} - UA(T_{\text{in}} - T_{\text{ext}}(t))$$
 - Thermal capacitance: $C_{\text{th}} = 1,771,225\text{ J/K}$
 - Hull heat transfer coefficient: $UA = 14.0\text{ W/K}$
+- Radiator: louver opening $u \in [0, 1]$ adds $u \cdot UA_{\text{rad}}$ to the hull conductance while $T_{\text{in}} > T_{\text{ext}}$, with $UA_{\text{rad}} = 200\text{ W/K}$. It is closed in every barrier calculation below (P4), so the bound holds unchanged.
 - Conversion efficiencies: $\eta_{\text{lamp}} = 0.90$, $\eta_{\text{heat}} = 1.00$
 - Exterior boundary: $T_{\text{ext}}(t) = -50.15 + 70.0 \cos\left(\frac{2\pi}{24.65}(t - 14.0)\right)$
 

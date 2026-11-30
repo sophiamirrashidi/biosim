@@ -188,9 +188,9 @@ stateDiagram-v2
 |---|---|---|
 | **P1 Substitute** | DEGRADED+ | Controllers use the monitor's fused or model estimate. The supervisor records the reason, the last-known-good value and its age. |
 | **P2 CO2 hold** | always | If the CO2 or pressure reading is untrusted, it injects exactly what the crop took up last tick. That cannot raise the concentration and does not starve the crop. Hard interlock at 2000 ppm. It commands the injector to zero if the injector is stuck open. |
-| **P3 Safe hold** | SAFE_HOLD | The heater is clamped to ±150 W around the model's hull-loss feedforward, so a wrong estimate can neither run the heater away nor freeze the cabin. |
-| **P4 Backup heat** | EMERGENCY (cold) | The lamps become the heater, sized by the barrier function below. A failed heater keeps a 600 W probe current so the fault stays observable, and so a recovered heater shows up again. |
-| **P5 Overheat** | EMERGENCY (hot) | Heater off; lamps capped at what the hull can shed. |
+| **P3 Safe hold** | SAFE_HOLD | The heater and radiator are clamped to ±150 W around the model's feedforward, so a wrong estimate can neither run the heater away nor freeze the cabin. |
+| **P4 Backup heat** | EMERGENCY (cold) | The radiator closes and the lamps become the heater, sized by the barrier function below. A failed heater keeps a 600 W probe current so the fault stays observable, and so a recovered heater shows up again. |
+| **P5 Overheat** | EMERGENCY (hot) | Heater off, radiator fully open; lamps capped at what the hull and radiator can shed. |
 | **P6 Sanitize** | always, last | Every command is clipped into its schema range; NaN or ∞ becomes the safe minimum. |
 
 ### Emergency heat as a control barrier function
@@ -209,27 +209,28 @@ The parameters are T_floor = 16 °C and γ = 0.5. Above the floor, the set {T �
 
 ## Results
 
-All results are on `FakePlant` with the Python thermal model. Each fault starts at tick 300 and lasts 72 h.
+All results are on `FakePlant` with the Python thermal model, the lamps at full light (729 W) and the radiator in the loop. Each fault starts at tick 300 and lasts 72 h. Rerun 2026-11-30.
 
 | Scenario | Without fail-safe | With fail-safe |
 |---|---|---|
-| Heater burnout | T −31.5..27.1 °C; **fails SSR-01, SSR-23** | T 19.5..23.8 °C; all pass |
-| Heater burnout + temperature sensor dropout | T −31.5..26.3 °C; **fails SSR-01, SSR-23** | T 19.5..23.8 °C; all pass |
-| Heater at 50 % output | T 17.4..25.3 °C | T 20.7..26.9 °C; all pass |
-| CO2 sensor −400 ppm | CO2 up to 1586 ppm; **fails SSR-22** | 1137..1213 ppm; all pass |
+| Heater burnout | T −4.8..27.7 °C; **fails SSR-01, SSR-23** | T 20.5..25.0 °C; all pass |
+| Heater burnout + temperature sensor dropout | T −5.1..27.5 °C; **fails SSR-01, SSR-23** | T 20.5..25.0 °C; all pass |
+| Heater at 50 % output | T 18.6..25.0 °C | T 21.1..26.6 °C; all pass |
+| CO2 sensor −400 ppm | CO2 up to 1589 ppm; **fails SSR-22** | 1166..1181 ppm; all pass |
 | Pressure sensor +5 kPa | **fails SSR-22** | all pass |
-| CO2 sensor dropout | CO2 falls to **0 ppm** | 1136..1213 ppm |
+| CO2 sensor dropout | CO2 falls to **0 ppm** | 1164..1181 ppm |
 | Temp bias, drift, stuck, dropout; O2 bias, stuck; pressure dropout; healthy run | pass | all pass; the healthy run never leaves NOMINAL |
 
 **Falsification** (150 random + 20 local samples per seed):
 
 | | Counterexamples |
 |---|---|
-| Fail-safe off, seed 1 | **95**. Worst: cabin at −40 °C (SSR-01 ρ = −47.8). |
+| Fail-safe off, seed 1 | **94**. Worst: cabin at −9.6 °C (SSR-01 ρ = −16.6). |
 | Fail-safe on, seeds 1, 3, 4 | **0** |
 | Fail-safe on, seed 2 | 19, all one family (finding F-3). The cabin survival requirement SSR-01 still holds in every one. |
+| Fail-safe on, live BioSim (`--live`, 60 + 20 samples) | **0**. Smallest cabin survival margin: SSR-01 ρ = 4.3 °C. |
 
-**Test suite:** 204 passed and 4 expected failures (`pytest`, offline, about 2 s). Each expected failure is strict: if a future fix makes it pass, pytest reports that, so the marker gets removed.
+**Test suite:** 288 passed and 4 expected failures (`pytest`, offline, about 2 s). Each expected failure is strict: if a future fix makes it pass, pytest reports that, so the marker gets removed.
 
 ---
 
@@ -240,7 +241,7 @@ All results are on `FakePlant` with the Python thermal model. Each fault starts 
 | F-1 | **CO2 injector stuck open cannot be stopped by software.** The valve ignores every command, and CO2 reached 16,873 ppm in simulation. | Allocated to hardware as HSR-01 (isolation valve). Kept as a strict expected-failure test. |
 | F-2 | **Mild heater degradation went unnoticed.** A heater at 80–90 % output was not flagged at the monitor's default 0.8 ratio. The cabin cooled and the temperature sensor was blamed instead. | Fixed by configuration: `safety/harness.py` sets the ratio to 0.95 (HSR-02). |
 | F-3 | **Temperature bias during a heater burnout is never flagged.** `AtmosphereTemperatureMonitor` skips its temperature bias test while it reports `heater_burnout`. | Open. Needs a change in `estimators/thermal.py`. Strict expected-failure test reproduces it. |
-| F-4 | **Not yet run on live BioSim.** | Open: `python scripts/sensor_safety_check.py --live` with the server on `localhost:8009`. |
+| F-4 | **Not yet run on live BioSim.** | Done 2026-11-30: `sensor_safety_check.py --live` found no counterexample. |
 
 Two further problems turned up and were fixed during development:
 
@@ -325,7 +326,7 @@ The branch does not change any controller, estimator, sensor model, plant code o
 ## Limitations
 
 - **The guarantees are only as good as the model.** The barrier bound is exact for `thermal/model.py`. Real hull losses that differ from UA = 14 W/K would shift it, and the setpoint-hold term and 16 °C floor (9 K above the survival limit) are the margin for that.
-- **Tested on FakePlant only.** FakePlant keeps O2 and pressure constant, so SSR-03 passes trivially there. A live BioSim run is still needed (F-4).
+- **Mostly tested on FakePlant.** FakePlant keeps O2 and pressure constant, so SSR-03 passes trivially there. The live BioSim falsification run (F-4) found no counterexample, but used fewer samples (60 + 20).
 - **Root zone is not in the test runs.** The root-zone channel is part of the guard, but the harness does not run the root-zone sensor, so SSR-14 shows as not applicable in these runs.
 - **Survival heat beats the power budget.** Emergency heat runs after any inner power-budget supervisor, so it takes priority. SSR-04 checks the battery reserve separately, and the reserve held in every run (lowest point about 95.6 kWh).
 - **Falsification is not proof.** Random and local search over a bounded fault space can find bugs, but cannot prove their absence (lecture 7). The barrier check is the only proof-style argument here, and it holds only relative to the model.

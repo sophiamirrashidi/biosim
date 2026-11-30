@@ -74,6 +74,7 @@ COMMAND_KEYS: Dict[str, Key] = {
     "cmd.recycler_power_W":  Key("W", "power the water recycler draws; 1540 W treats 4.26 L/tick", 0, 1540),
     "cmd.heater_W":          Key("W", "max power the greenhouse heater may draw per tick", 0, 5000),
     "cmd.isru_co2_mol":      Key("mol/tick", "ISRU CO2 extracted from Mars atmosphere", 0, 10),
+    "cmd.radiator_frac":     Key("-", "radiator louver opening; cabin heat dumped to the exterior (thermal model only)", 0, 1),
 }
 
 

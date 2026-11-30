@@ -35,22 +35,31 @@ The heater burns out at tick 300 for 72 h. The run is done twice with the same s
 
 | | Cabin temperature | Safety requirements failed |
 |---|---|---|
-| Without fail-safe | −31.5 .. 27.1 °C | SSR-01, SSR-22, SSR-23, SSR-30 |
-| With fail-safe | 19.5 .. 23.8 °C | none |
+| Without fail-safe | −4.8 .. 27.7 °C | SSR-01, SSR-22, SSR-23, SSR-30 |
+| With fail-safe | 20.5 .. 25.0 °C | none |
 
-With the fail-safe, the supervisor goes to EMERGENCY within 4 h and drives the lamps up to about 2.2 kW as backup heat, sized by the control barrier function.
+With the fail-safe, the supervisor goes to EMERGENCY within 4 h and drives the lamps up to about 2.2 kW as backup heat at night, sized by the control barrier function.
+
+## Temperature control
+
+`HybridPlant` steps the thermal model: $C \, dT/dt = 0.9 P_{lamp} + P_{heater} - (UA + u \, UA_{rad})(T - T_{ext})$.
+
+- **Heater** (`cmd.heater_W`, a BioSim power consumer) holds 22 °C.
+- **Radiator** (`cmd.radiator_frac` = $u$ in [0, 1], thermal model only, no power draw) dumps cabin heat to the exterior at up to $UA_{rad}$ = 200 W/K. It can't cool below the exterior temperature. Without it, full LED light pushed the cabin to 29 °C on warm afternoons.
+- **`HVACTemperatureController`** heats below 22 °C and opens the radiator above 23.5 °C. The gap lets the cabin keep some daytime lamp heat for the night.
+- **Storm mode:** when the last sol's solar peak is under 5 kW or the battery is under 80 kWh, the radiator only opens above 29 °C. The cabin then banks the afternoon heat, and the battery doesn't have to pay for it at night.
+- **Fail-safe:** P3 holds the radiator near its feedforward. P4 lets it shed only heat the barrier function doesn't need. P5 opens it fully.
 
 ## Status (2026-11-30)
 
-`pytest`: 278 passed, 4 expected failures. `pytest -m live`: 4 passed. All `scripts/` run against live BioSim.
+`pytest`: 288 passed, 4 expected failures. `pytest -m live`: 4 passed. All `scripts/` run against live BioSim. With no faults, the cabin stays at 21.1–24.8 °C on live BioSim at full light.
 
 Known limitations:
 
-- **No cooling.** At full LED light (729 W) the cabin reaches about 29 °C on warm days, above the 18–25 °C growth band (SSR-30). The fail-safe harness and `atmosphere_fault_check.py` therefore run the lamps at 200 W.
 - **CO2 injector stuck open can't be stopped in software** (F-1). Allocated to a hardware isolation valve.
 - **Temperature sensor bias during a heater burnout is not flagged** (F-3).
-- **Return to NOMINAL (SSR-25).** On live BioSim, the falsifier found 9 cases where the supervisor stays out of NOMINAL more than 30 h after a partial heater fault (54–90 % output) clears. Cabin safety held in all of them.
-- **Dust storms over about 14 days.** The battery reaches its reserve, the heater is starved, and the cabin freezes whatever the lamps do (`results/storm_run.md`).
+- **The radiator is idealized.** It draws no power and has no faults of its own yet.
+- **Dust storms over about 14 days.** The battery reaches its reserve, the heater is starved, and the cabin freezes whatever the lamps or radiator do (`results/storm_run.md`). 14-day storms cause no heater shortfall.
 - **`atmosphere_fault_check.py` heater burnout fails by design.** It runs without the fail-safe. `final_demo.py` shows the same fault with it.
 
 ## Water and irrigation

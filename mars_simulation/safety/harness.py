@@ -22,10 +22,10 @@ from .failsafe import FailSafeSupervisor
 
 
 def hold_co2(obs: Dict[str, Any]) -> Dict[str, float]:
-    """CO2 hold at 1200 ppm with 200 W of lamps (same as tests/test_fault_requirements.py)."""
+    """CO2 hold at 1200 ppm with the lamps at full light (same as tests/test_fault_requirements.py)."""
     co2 = obs.get("gh.co2_ppm")
     mol = 0.0 if co2 is None else (1200.0 - co2) * 1e-6 * 2050.0
-    return {"cmd.crop_power_W": 200.0, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
+    return {"cmd.crop_power_W": FakePlant.FULL_LIGHT_W, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
 
 
 # Derived requirement HSR-02 (found by scripts/sensor_safety_check.py): a heater losing 10-20 %

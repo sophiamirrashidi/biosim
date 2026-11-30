@@ -234,6 +234,7 @@ class FailSafeSupervisor:
         inner_supervisor=merge_commands,
         guard: Optional[SensorGuard] = None,
         setpoint_C: float = 22.0,
+        cooling_setpoint_C: float = 23.5,
         emergency_low_C: float = 12.0,
         emergency_high_C: float = 30.0,
         barrier_floor_C: float = 16.0,
@@ -252,6 +253,7 @@ class FailSafeSupervisor:
         self.inner = inner_supervisor
         self.guard = guard or SensorGuard()
         self.setpoint_C = float(setpoint_C)
+        self.cooling_setpoint_C = max(float(cooling_setpoint_C), self.setpoint_C)
         self.emergency_low_C = float(emergency_low_C)
         self.emergency_high_C = float(emergency_high_C)
         self.barrier_floor_C = float(barrier_floor_C)
@@ -409,13 +411,28 @@ class FailSafeSupervisor:
             else:
                 held = min(ff + self.hold_band_W, max(ff - self.hold_band_W, heater))
             override("cmd.heater_W", max(0.0, held), "P3_safe_hold")
+            # same for the radiator: the lamp heat the hull can't shed at the cooling setpoint, +/- the band
+            rad_ua = self.thermal.RADIATOR_UA_MAX * max(0.0, self.cooling_setpoint_C - t_ext_now)
+            if rad_ua > 0.0:
+                surplus = self.thermal.LAMP_HEAT_FRACTION * lamp - self.thermal.ua * (self.cooling_setpoint_C - t_ext_now)
+                ff_rad = min(1.0, max(0.0, surplus / rad_ua))
+                band = self.hold_band_W / rad_ua
+                rad = float(commands.get("cmd.radiator_frac", ff_rad))
+                rad = ff_rad if temp_hat is None else min(ff_rad + band, max(ff_rad - band, rad))
+                override("cmd.radiator_frac", min(1.0, max(0.0, rad)), "P3_safe_hold")
 
         # P4 / P5 emergency: heater fault or cabin near the survival limits.
         if self.mode == Mode.EMERGENCY and self._latched & {"hot", "cold"}:
             if "hot" in self._latched:
-                # P5 overheat: heater off, lamps limited to what the hull can shed at setpoint
+                # P5 overheat: heater off, radiator fully open, lamps limited to what the hull and
+                # radiator can shed at setpoint on the warmer end of the coming tick
                 override("cmd.heater_W", 0.0, "P5_overheat")
-                lamp_cap = max(0.0, self.thermal.ua * (self.setpoint_C - t_ext_worst)) / self.thermal.LAMP_HEAT_FRACTION
+                override("cmd.radiator_frac", 1.0, "P5_overheat")
+                t_now = obs.get("mars.temp_ext_C")
+                t_ext_warm = max(float(t_now), self.thermal.outside_temp_C(hour + 1.0)) if t_now is not None \
+                    else self.thermal.outside_temp_C(hour + 1.0)
+                shed_ua = self.thermal.ua + self.thermal.RADIATOR_UA_MAX
+                lamp_cap = max(0.0, shed_ua * (self.setpoint_C - t_ext_warm)) / self.thermal.LAMP_HEAT_FRACTION
                 if lamp > lamp_cap:
                     override("cmd.crop_power_W", lamp_cap, "P5_overheat")
             else:
@@ -437,6 +454,15 @@ class FailSafeSupervisor:
                 lamp_need = min(self.lamp_max_W, max(0.0, lamp_need))
                 if lamp_need > lamp:
                     override("cmd.crop_power_W", lamp_need, "P4_backup_heat")
+                    lamp = lamp_need
+                # The radiator may only shed heat beyond what the barrier needs: it counts as negative
+                # heat, sized at the largest cabin-exterior gap of the tick (coldest exterior).
+                gap = t_now - t_ext_worst
+                surplus = self.thermal.LAMP_HEAT_FRACTION * lamp + heater_share - q_need
+                rad_cap = min(1.0, max(0.0, surplus / (self.thermal.RADIATOR_UA_MAX * gap))) if gap > 0.0 else 0.0
+                rad = float(commands.get("cmd.radiator_frac", 0.0))
+                if rad > rad_cap:
+                    override("cmd.radiator_frac", rad_cap, "P4_backup_heat")
 
         commands, clipped = sanitize(commands)
         overrides += [f"P6_clip:{c}" for c in clipped]
