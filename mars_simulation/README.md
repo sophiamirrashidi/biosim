@@ -60,7 +60,7 @@ Known limitations:
 - **Temperature sensor bias during a heater burnout is not flagged** (F-3).
 - **The radiator is idealized.** It draws no power and has no faults of its own yet.
 - **Dust storms over about 14 days.** The battery reaches its reserve, the heater is starved, and the cabin freezes whatever the lamps or radiator do (`results/storm_run.md`). 14-day storms cause no heater shortfall.
-- **`atmosphere_fault_check.py` heater burnout fails by design.** It runs without the fail-safe. `final_demo.py` shows the same fault with it.
+- **`atmosphere_fault_check.py --no-failsafe` heater burnout fails by design.** With `FailSafeSupervisor` (default) all 8 scenarios pass; `--no-failsafe` reproduces the unshielded baseline. `final_demo.py` shows both side by side.
 
 ## Water and irrigation
 

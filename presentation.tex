@@ -1,0 +1,223 @@
+% CSCI 513 Final Report: outline
+% Paste into Overleaf as main.tex (pdfLaTeX). Section titles follow the course report template.
+% Rubric weights: Technical Rigor 35, Results 35, Context/Related Work/Novelty 20, Writing 10.
+% "To fill in:" says who writes each part. Delete the notes under it as you fill the part in.
+% Formal reasoning (template + rubric): in every method you write, say what the technique is for,
+% what it assumes, and what it establishes. Keep formal guarantees separate from empirical evidence.
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newcommand{\owner}[1]{\par\noindent\textbf{To fill in: #1}\par}
+\newcommand{\note}[1]{#1\par}
+
+\title{Keeping a Mars Greenhouse Alive When Sensors and Hardware Fail}
+\author{Ameya Kore, Daniel Hernandez, Siddhant Dudhane, Sophia Mirrashidi, Tony Wu}
+\date{CSCI 513, Fall 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\owner{Sophia (write last)}
+\note{One paragraph: the problem, why it matters, the approach, and the main results.
+Results to name: no-fault cabin 21.1--24.8\,$^\circ$C at full light; heater burnout $-4.8$\,$^\circ$C without vs.\
+20.5--25.0\,$^\circ$C with the fail-safe; live falsification found no requirement violation.}
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+\subsection{Motivation}
+\owner{Sophia}
+\note{Mars greenhouse with no crew on site; exterior $-120$ to $+20\,^\circ$C; dust storms cut solar to about 6\%;
+Earth is 3--22 light-minutes away. Why it is challenging: hidden state, coupled subsystems, conflicting goals,
+large fault space (presentation slide 4). Source: slides 2 and 4.}
+
+\subsection{Problem Statement}
+\owner{Sophia}
+\note{Keep this separate from the solution. State: plant $x(k+1) = f(x(k), u(k))$ with 1\,h steps;
+observations $y = h(x) + $ sensor faults; fault set $F$; find a policy $\pi$ such that
+$\forall f \in F:\ \mathrm{run}(\pi, f) \models \varphi$. Inputs, outputs, objectives (hard requirements $\varphi$ and the soft
+growth-band and yield goals). Source: slide 3, \texttt{sensor\_safety\_requirements.md}.}
+
+%=====================================================================
+\section{Background / Preliminaries and Related Work}
+
+\subsection{Technical Background}
+\paragraph{Notation and plant model.}
+\owner{Sophia}
+\note{BioSim modules and the state/command keys used in the report (\texttt{interface/schema.py}).}
+
+\paragraph{Lumped thermal model.}
+\owner{Ameya}
+\note{$C\,\dot T = 0.9 P_{\mathrm{lamp}} + P_{\mathrm{heater}} - (UA + u\,UA_{\mathrm{rad}})(T - T_{\mathrm{ext}})$, parameters, exterior
+temperature model. Source: \texttt{thermal/model.py}, \texttt{csci513\_cps\_context.md}.}
+
+\paragraph{Signal Temporal Logic and robustness.}
+\owner{Ameya}
+\note{Syntax and quantitative semantics used in the report; what robustness $\rho$ means.}
+
+\paragraph{Control barrier functions and hybrid automata.}
+\owner{Daniel}
+\note{Discrete-time barrier condition $h(T^+) \ge (1-\gamma)\,h(T)$; mode automaton and dwell time (non-Zeno).
+Source: \texttt{safety/failsafe.py} docstring, \texttt{safety/README.md}.}
+
+\paragraph{Residual-based fault detection.}
+\owner{Ameya}
+\note{Model-based residuals and two-sided CUSUM as used by the monitor. Source: \texttt{estimators/thermal.py}.}
+
+\subsection{Prior Approaches}
+\owner{Sophia}
+\note{Read every paper before citing it. Already read: Kortenkamp and Bell 2003 (BioSim) and Damare et al.\ 2024 (Bb-Simplex);
+see slide 5 for how we differ. Each owner adds one or two papers they have read for their own method
+(e.g.\ STL monitoring for Ameya, falsification tools for Daniel).}
+
+%=====================================================================
+\section{Solution Overview}
+
+\subsection{System Architecture}
+\owner{Sophia}
+\note{Architecture figure (slide 6): BioSim + thermal model $\to$ sensor layer $\to$ monitors $\to$ controllers
+$\to$ supervisors $\to$ actuator layer $\to$ REST. Controllers never see truth; truth is logged for scoring.
+Mark where each formal technique sits.}
+
+\subsection{Assumptions and Constraints}
+\owner{Sophia}
+\note{Thermal model $C$ and $UA$ known; one or two faults at a time; 1\,h actuation delay; command ceilings
+(heater 5\,kW, lamps 20\,kW); 200\,kWh battery, 20\,kW solar; the radiator is idealized (no power draw, no faults).}
+
+%=====================================================================
+\section{Methods / Algorithms}
+
+\subsection{Thermal Control: Heater, Radiator, and Storm Mode}
+\owner{Ameya (thermal model, HVAC); Sophia (radiator and storm mode)}
+\note{Feedforward + PI heating at 22\,$^\circ$C; radiator cooling above 23.5\,$^\circ$C (no integral, and why: windup through
+fail-safe overrides); storm mode raises the cooling setpoint to 29\,$^\circ$C. Source: \texttt{controllers/hvac.py}.}
+
+\subsection{Atmosphere and Temperature Fault Detection}
+\owner{Ameya (sensor fault models, monitor); Daniel (O$_2$, pressure, heater degradation); Sophia (truth handling, monitor in the loop)}
+\note{Sensor layer (lag, noise, drift, bias, stuck, dropout), model-based residuals, fused estimates, actuator fault flags.
+Source: \texttt{sensors/atmosphere.py}, \texttt{estimators/thermal.py}.}
+
+\subsection{Water: Reservoir Estimation and Irrigation}
+\owner{Sophia}
+\note{Estimator (transpiration + 0.61\,L per mol CO$_2$), buffer control (24\,h of uptake, at least 5\,L), recycler.
+Source: \texttt{estimators/water.py}, \texttt{controllers/irrigation.py}.}
+
+\subsection{Root-Zone Sensing and Fault-Aware Irrigation}
+\owner{Siddhant (sensor, RootZoneMonitor); Tony (irrigation integration, water/power sensor fault layer)}
+\note{Sensor and estimator cross-check; fallback when the sensor is flagged. Source: \texttt{sensors/root\_zone.py},
+\texttt{estimators/root\_zone.py}, \texttt{interface/water\_power\_sensors.py}.}
+
+\subsection{Lighting: PAR Sensing, Lamp Faults, and Lighting Control}
+\owner{Siddhant}
+\note{PAR sensor, LampMonitor (lamp fault vs.\ sensor fault), controller v1 vs.\ v2 and why. Source: \texttt{controllers/lighting.py},
+\texttt{estimators/lamp.py}.}
+
+\subsection{Power Budget Supervisor}
+\owner{Tony}
+\note{Priority order (heater, lamps, recycler) and the 5\,kWh reserve. Source: \texttt{supervisors/power.py}.}
+
+\subsection{Safety Requirements in STL}
+\owner{Ameya (specifications); Daniel (executable requirements SSR-01 to SSR-30, hazard analysis)}
+\note{Hazards $\to$ requirements; requirement classes (hard safety, liveness, security, soft); why temporal logic is
+needed (deadlines such as ``above 15\,$^\circ$C within 2\,h''). Source: \texttt{safety/requirements.py}.}
+
+\subsection{Fail-Safe Supervisor}
+\owner{Daniel}
+\note{Four-mode hybrid automaton, protocols P1--P6, barrier-function sizing of emergency lamp heat and the radiator cap.
+State the guarantee and its assumptions (model parameters, lamp capacity). Source: \texttt{safety/failsafe.py}.}
+
+\subsection{Falsification}
+\owner{Daniel}
+\note{Search space, random + local search on robustness, what a counterexample means. Note: falsification finds
+violations but does not prove their absence. Source: \texttt{scripts/sensor\_safety\_check.py}.}
+
+\subsection{Novelty}
+\owner{Sophia}
+\note{New application domain (life support) for runtime assurance; new combination of fault-aware estimation,
+barrier-function fail-safe, and STL falsification; thermal model and cooling added to BioSim.}
+
+%=====================================================================
+\section{Implementation}
+
+\subsection{Software Framework}
+\owner{Sophia; Ameya (BioSim Java temperature patches)}
+\note{BioSim (Java 21, REST), Python interface and \texttt{run()} loop, Docker, OpenMCT, tick logging, test suite.}
+
+\subsection{Integration Details}
+\owner{Sophia (coordinates); each owner adds one challenge from their part}
+\note{Nontrivial issues: LED lamp change broke the water checks (crop at 1.4\% light); HVAC integral windup through
+fail-safe overrides; cooling vs.\ storm energy; monitor model must include the radiator.}
+
+%=====================================================================
+\section{Experimental Results}
+
+\subsection{Experimental Setup}
+\owner{Sophia}
+\note{Live BioSim vs.\ FakePlant; fault injection (tick, duration, kinds); metrics (detection delay, false alarms,
+harvest, battery minimum, temperature range, STL robustness); how to reproduce (commands in the README).}
+
+\subsection{Quantitative Results}
+\paragraph{Water and root zone.}
+\owner{Sophia (water); Tony and Siddhant (root zone)}
+\note{Reservoir chart (slide 7); root-zone detection table (slide 8).}
+\paragraph{Atmosphere fault detection.}
+\owner{Ameya}
+\note{Detection-delay table (slide 10); fused vs.\ sensed error.}
+\paragraph{Light response.}
+\owner{Siddhant}
+\note{Harvest vs.\ lamp level (slide 12); blackout timing. Source: \texttt{results/light\_experiment.md}.}
+\paragraph{Dust storms.}
+\owner{Siddhant (lighting); Tony (power)}
+\note{Storm table (slide 13). Source: \texttt{results/storm\_run.md}.}
+\paragraph{Safety scenarios and falsification.}
+\owner{Daniel}
+\note{Scenario table with and without the fail-safe; falsification counts (94 $\to$ 0 on seed 1; 0 live).
+Source: \texttt{safety/README.md}.}
+
+\subsection{Qualitative Observations}
+\owner{Daniel (demo); Sophia (logged tick example)}
+\note{Demo screenshot and what it shows; one logged tick showing sensor vs.\ truth vs.\ fused estimate (slide 6).}
+
+\subsection{Analysis and Discussion}
+\owner{Each owner discusses their own results; Sophia ties them together}
+\note{What each result shows, whether it meets the objectives, unexpected findings (radiator vs.\ storm energy,
+falsifier finding the 80--90\% heater gap), failure cases. Separate evidence from conjecture.}
+
+\subsection{Limitations}
+\owner{Daniel}
+\note{Stuck-open CO$_2$ valve needs hardware; storms over about 14 days; sensor bias during heater burnout (F-3);
+idealized radiator; falsification is sampling, not proof; most safety tests on FakePlant.}
+
+%=====================================================================
+\section{Conclusion}
+\owner{Daniel}
+\note{Main contributions and findings, the key challenge overcome, limitations, and future work (slide 16).}
+
+%=====================================================================
+\section*{References}
+\owner{Sophia (keeps the list consistent); each owner adds the sources they cite}
+\begin{thebibliography}{9}
+\bibitem{biosim} D.~Kortenkamp and S.~Bell, ``Simulating Advanced Life Support Systems for Integrated Controls
+Research,'' SAE Technical Paper 2003-01-2546, 2003.
+\bibitem{bbsimplex} A.~Damare, S.~Roy, R.~Sharma, K.~DSouza, S.~A.~Smolka, and S.~D.~Stoller, ``A Barrier
+Certificate-based Simplex Architecture for Systems with Approximate and Hybrid Dynamics,'' arXiv:2202.09710v3, 2024.
+\end{thebibliography}
+
+%=====================================================================
+\appendix
+\section{Appendices (optional)}
+\paragraph{Full requirements table (SSR-01 to SSR-30).}
+\owner{Daniel}
+\paragraph{Configuration parameters and reproduction commands.}
+\owner{Sophia}
+
+\end{document}

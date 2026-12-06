@@ -100,7 +100,7 @@ def run_experiment(use_fake: bool, enable_simplex_shield: bool, n_ticks: int = 1
     else:
         from interface.client import BioSimClient
         from interface.plant import BioSimPlant
-        client = BioSimClient(base_url="http://localhost:8009/api/simulation")
+        client = BioSimClient(base_url="http://localhost:8009")
         plant = BioSimPlant(client=client)
 
     state = plant.reset()

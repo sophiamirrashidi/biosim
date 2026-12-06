@@ -35,6 +35,7 @@ from controllers import HVACTemperatureController  # noqa: E402
 from estimators import AtmosphereTemperatureMonitor, MonitorInLoop  # noqa: E402
 from interface import BioSimClient, BioSimPlant, FakePlant, Fault, TickLogger, run  # noqa: E402
 from interface.plant import HybridPlant  # noqa: E402
+from safety import FailSafeSupervisor  # noqa: E402
 from sensors import AtmosphereSensorLayer, chain_sensor_layers  # noqa: E402
 
 
@@ -45,9 +46,13 @@ def atmosphere(obs: Dict[str, Any]) -> Dict[str, float]:
     return {"cmd.crop_power_W": FakePlant.FULL_LIGHT_W, "cmd.co2_inject_mol": max(0.0, min(5.0, mol))}
 
 
-def run_scenario(make_plant, faults: List[Fault], n_ticks: int, seed: int = 42) -> List[Dict[str, Any]]:
+def run_scenario(make_plant, faults: List[Fault], n_ticks: int, seed: int = 42,
+                 failsafe: bool = True) -> List[Dict[str, Any]]:
+    fs = FailSafeSupervisor() if failsafe else None
     loop = MonitorInLoop(AtmosphereTemperatureMonitor(temp_sensor_sigma_C=0.15, temp_model_sigma_C=0.25,
-                                                      temp_shift_C=1.0, temp_h_sigmas=4.0))
+                                                      temp_shift_C=1.0, temp_h_sigmas=4.0,
+                                                      heater_degraded_ratio=0.95),
+                         inner_supervisor=fs)
     sensors = AtmosphereSensorLayer(temp_sigma_C=0.15, co2_sigma_ppm=5.0, seed=seed)
     log = TickLogger()
     run(make_plant(), {"hvac": HVACTemperatureController(), "atmo": atmosphere}, n_ticks,
@@ -128,6 +133,7 @@ def main() -> int:
     ap.add_argument("--fault-len", type=int, default=30)
     ap.add_argument("--safe-min", type=float, default=7.0, help="lowest safe true cabin temperature, °C")
     ap.add_argument("--safe-max", type=float, default=32.0, help="highest safe true cabin temperature, °C")
+    ap.add_argument("--no-failsafe", action="store_true", help="run without FailSafeSupervisor (baseline)")
     args = ap.parse_args()
 
     if args.fake:
@@ -151,8 +157,8 @@ def main() -> int:
           f"{'alarms after':>12s} {'sensed RMS':>10s} {'fused RMS':>9s} {'true temp':>13s}  result")
     failed = 0
     for name, faults in scenarios(start, args.fault_len):
-        s = score(run_scenario(make_plant, faults, args.ticks), start, end, bool(faults),
-                  args.safe_min, args.safe_max)
+        s = score(run_scenario(make_plant, faults, args.ticks, failsafe=not args.no_failsafe),
+                  start, end, bool(faults), args.safe_min, args.safe_max)
         delay = "-" if not faults else ("missed" if s["delay"] is None else f"{s['delay']} h")
         clears = "-" if not faults else ("never" if s["cleared"] is None else f"{s['cleared']} h")
         span = f"{s['range'][0]:.1f}..{s['range'][1]:.1f}"
