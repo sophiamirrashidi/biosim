@@ -60,7 +60,16 @@
 \end{frame}
 
 % -----------------------------------------------------------------------------
-% SLIDE 3: Problem Definition (2 min - part 1)
+% SLIDE 3: Farm Entities & Sensors (2 min Problem - visual plant overview)
+% -----------------------------------------------------------------------------
+\begin{frame}{Mars greenhouse farm: physical entities, flows, and sensors}
+  \begin{center}
+    \includegraphics[width=0.96\linewidth,height=0.77\textheight,keepaspectratio]{../figures/farm_entity_diagram.png}
+  \end{center}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 4: Problem Definition (2 min - part 2)
 % -----------------------------------------------------------------------------
 \begin{frame}{Problem: Guarantee hard temporal invariants over partial, delayed state}
   \begin{center}
@@ -250,22 +259,22 @@
 % -----------------------------------------------------------------------------
 % SLIDE 14: Results - STL Falsification (3 min Results - part 4)
 % -----------------------------------------------------------------------------
-\begin{frame}{Results: Falsification cut violations to 0 and found real bugs}
+\begin{frame}{Results: Falsification cut violations to 0 and shaped our design}
   \begin{columns}[T]
-    \begin{column}{0.36\linewidth}
+    \begin{column}{0.37\linewidth}
       \small
       \begin{itemize}
-        \item \textbf{Live BioSim falsifier:} \textbf{0} violations (\texttt{+4.38 $^\circ$C} \texttt{SSR-01} margin); \texttt{288} offline + \texttt{4} live \texttt{pytest} pass.
-        \item \textbf{Bugs falsification found:}
+        \setlength\itemsep{4pt}
+        \item \textbf{Live BioSim falsifier:} \textbf{0} violations (\texttt{+4.38 $^\circ$C} \texttt{SSR-01} margin); verified across offline \& live suites.
+        \item \textbf{Design fixes driven by falsification:}
           \begin{itemize}\footnotesize
-            \item \texttt{HSR-01} ($\text{CO}_2$ valve)
-            \item \texttt{HSR-02} ($0.95$ heater ratio)
+            \item \texttt{HSR-01} ($\text{CO}_2$ valve hardware boundary)
+            \item \texttt{HSR-02} ($0.95$ heater degradation ratio)
             \item \texttt{600 W} probe \& \texttt{SAFE\_HOLD} clamp
-            \item \texttt{F-3} (bias during burnout)
           \end{itemize}
       \end{itemize}
     \end{column}
-    \begin{column}{0.63\linewidth}
+    \begin{column}{0.62\linewidth}
       \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig4_falsification_margins.png}
     \end{column}
   \end{columns}
@@ -274,18 +283,17 @@
 % -----------------------------------------------------------------------------
 % SLIDE 15: Challenges, Limitations \& Conclusion (1 min)
 % -----------------------------------------------------------------------------
-\begin{frame}{Challenges, limitations, and key takeaway}
+\begin{frame}{Challenges, scope, research gaps, and key takeaway}
   \begin{itemize}
     \item \textbf{Hardest challenge:} Separating sensor faults from true cooling across $1\text{ h}$ lag \& coupled lamp/heat/battery dynamics.
-    \vspace{5pt}
-    \item \textbf{Four honest limitations \& next steps:}
+    \vspace{4pt}
+    \item \textbf{Scoping \& fundamental limitations:}
       \begin{itemize}\small
-        \item Stuck-open $\text{CO}_2$ valve (\texttt{HSR-01}) $\to$ series hardware shutoff valve
-        \item Storms $>14\text{ d}$ exhaust battery $\to$ lowered storm thermal setpoint + RTG baseload
-        \item Concurrent bias during burnout (\texttt{F-3}) $\to$ keep \texttt{ThermalEstimator} on \texttt{power.heater\_draw}
-        \item Idealized radiator \& live RH reservoir drift (\texttt{SSR-25}) $\to$ signed vapor balance \& radiator faults
+        \item \textbf{Hardware \& energy walls:} Stuck-open $\text{CO}_2$ valve (\texttt{HSR-01}) needs a shutoff solenoid; storms $>14\text{ d}$ exceed battery capacity (needs RTG baseload).
+        \item \textbf{Modeling scope:} Single lumped node, idealized $0\text{ W}$ Python radiator, uncrewed bed, and sub-hour hardware relays.
+        \item \textbf{Research gaps:} Sub-noise signal limits ($\le \kappa$); adaptive CBFs under uncertain $(C_{\text{th}}, UA)$; compositional proofs beyond falsification.
       \end{itemize}
-    \vspace{5pt}
+    \vspace{4pt}
     \item \textbf{Takeaway:} \textit{Detecting faults isn't enough—models let us act safely, barrier functions prove invariance, and falsification reveals where software ends.}
   \end{itemize}
 \end{frame}
