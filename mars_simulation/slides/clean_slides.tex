@@ -1,0 +1,293 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+% Minimalist, high-contrast clean theme (no template clutter)
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{
+  \hfill\color{gray}\scriptsize\insertframenumber\,/\,\inserttotalframenumber\hspace{12pt}\vspace{6pt}
+}
+\definecolor{Navy}{HTML}{0F172A}
+\definecolor{AccentBlue}{HTML}{1D4ED8}
+\definecolor{MutedGray}{HTML}{475569}
+\setbeamercolor{frametitle}{fg=Navy}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamercolor{itemize item}{fg=AccentBlue}
+\setlength{\leftmargini}{1.2em}
+
+\title{\textbf{Keeping a Mars Greenhouse Alive When Sensors and Hardware Fail}}
+\subtitle{CSCI 513: Autonomous Cyber-Physical Systems}
+\author{Ameya Kore \quad Daniel Hernandez \quad Siddhant Dudhane \quad Sophia Mirrashidi \quad Tony Wu}
+\date{Fall 2026}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% SLIDE 1: Title
+% -----------------------------------------------------------------------------
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    {\LARGE\bfseries\color{Navy} Keeping a Mars Greenhouse Alive\\[4pt] When Sensors and Hardware Fail\par}
+    \vspace{14pt}
+    {\normalsize\color{AccentBlue}\bfseries CSCI 513: Autonomous Cyber-Physical Systems\par}
+    \vspace{18pt}
+    {\footnotesize\color{MutedGray} Ameya Kore \,$\cdot$\, Daniel Hernandez \,$\cdot$\, Siddhant Dudhane \,$\cdot$\, Sophia Mirrashidi \,$\cdot$\, Tony Wu\par}
+    \vspace{10pt}
+    {\footnotesize\color{MutedGray} Patched NASA BioSim 2.0.0 + Python Formal Safety \& Runtime Assurance Stack\par}
+  \end{center}
+  \vfill
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 2: Motivation (1 min)
+% -----------------------------------------------------------------------------
+\begin{frame}{An uncrewed Mars greenhouse must survive without Earth}
+  \begin{itemize}
+    \item \textbf{Pre-deployment mission:} $10\text{ m}^2$ hydroponic lettuce ($672\text{ h}$ cycle) ahead of crew arrival under $-120\,^\circ\text{C}$ nights and weeks-long dust storms ($\sim 6\%$ solar).
+    \vspace{6pt}
+    \item \textbf{Why Earth can't babysit:} Up to \textbf{44-min round-trip light delay}, intermittent DSN passes, and conjunction blackouts prohibit ground recovery—while an unheated night loses up to $\sim 4\,^\circ\text{C/h}$.
+    \vspace{6pt}
+    \item \textbf{Baseline gap:} NASA BioSim 2.0.0 advances biology at \textbf{$1\text{ h}$ ticks} without Mars thermal balance, observable water state, or fault safety.
+    \vspace{6pt}
+    \item \textbf{Goal:} Guarantee autonomous survival at the $1\text{ h}$ plant boundary when sensors and hardware fail.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 3: Problem Definition (2 min - part 1)
+% -----------------------------------------------------------------------------
+\begin{frame}{Problem: Guarantee hard temporal invariants over partial, delayed state}
+  \begin{center}
+    \large
+    $\displaystyle \text{Find policy } \pi:\ y(0..k) \mapsto u(k) \quad \text{s.t.}\quad \forall f \in F:\ \mathrm{run}(\pi, f) \models \varphi_{\text{hard}}$
+  \end{center}
+  \vspace{6pt}
+  \begin{itemize}
+    \item \textbf{Plant \& Lag ($\Delta t = 1\text{ h}$):} $x_{k+1} = f(x_k, u_{k-1}, w_k, f^{\text{act}}_k)$; truth $x_k$ hidden behind corrupted $y_k = h(x_k) + f^{\text{sens}}_k$.
+    \item \textbf{Adversarial Faults $F$:} Sensor (\texttt{bias, drift, stuck, dropout, noise}) + actuator/plant (\texttt{heater, CO2 valve, lamps, solar}).
+    \item \textbf{Hard Constraints $\varphi_{\text{hard}}$:} $7\text{--}32\,^\circ\text{C}$ always ($0/35\,^\circ\text{C}$ crop kill); $\text{CO}_2 \le 5000\text{ ppm}$; habitable $\text{O}_2/P$; $E_{\text{batt}} \ge 10\text{ kWh}$; root-zone $\ge 2\text{ L}$; recover $\ge 15\,^\circ\text{C}$ in $\le 2\text{ h}$.
+    \item \textbf{Assumptions:} Known $C_{\text{th}}, UA$ with exact $1\text{ h}$ thermal ZOH ($\tau = 35.1\text{ h} \gg 1\text{ h}$); $1\text{--}2$ faults above noise floor; sub-second relays in hardware; soft target $18\text{--}25\,^\circ\text{C}$.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 4: Perceived Difficulty (2 min - part 2)
+% -----------------------------------------------------------------------------
+\begin{frame}{Four reasons a simple thermostat fails}
+  \begin{itemize}
+    \item \textbf{1. Hidden truth \& thermal lag:} A $+3.5\,^\circ\text{C}$ sensor bias looks like real warming ($1\text{ h}$ actuation lag, $35\text{ h}$ cabin time constant).
+    \vspace{6pt}
+    \item \textbf{2. Cross-domain coupling:} $90\%$ of lamp power is heat—dimming lamps while heating wastes crop light and saves only $\sim 10\%$.
+    \vspace{6pt}
+    \item \textbf{3. Conflicting goals:} Cooling to stay in $18\text{--}25\,^\circ\text{C}$ throws away afternoon heat needed on cold storm nights (causing multi-hour night heater shortfalls).
+    \vspace{6pt}
+    \item \textbf{4. Unenumerable fault space:} Channels $\times$ kinds $\times$ magnitudes $\times$ timings $\times$ pairs cannot be tested exhaustively.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 5: Related Work \& Open Gap (2 min - part 3, transition into Solution)
+% -----------------------------------------------------------------------------
+\begin{frame}{Existing baselines leave the autonomy gap open}
+  \begin{itemize}
+    \item \textbf{NASA BioSim (Kortenkamp \& Bell, 2003):} Rich bioregenerative simulator for nominal terrestrial habitats, yet lacked Mars thermal physics and any runtime safety guarantees.
+    \vspace{6pt}
+    \item \textbf{Bb-Simplex (Damare et al., 2024):} Barrier-certified Simplex on DC microgrids, yet assumed clean sensor state and left temporal logic verification to future work.
+    \vspace{6pt}
+    \item \textbf{Open challenge:} Closing this gap over partial, noisy life-support state, $1\text{ h}$ actuation lag, and coupled thermal--biological physics.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 6: Architecture \& Redundancy (3 min Solution - part 1)
+% -----------------------------------------------------------------------------
+\begin{frame}{Three layers of redundancy wrap an honest truth/obs loop}
+  \begin{center}
+    \includegraphics[width=0.93\linewidth,height=0.73\textheight,keepaspectratio]{../figures/system_architecture_redundancy.png}
+  \end{center}
+  \vspace{-4pt}
+  \centering\scriptsize\color{MutedGray}
+  Layer 1: Analytical models \;\textbullet\; Layer 2: Power budget \& SensorGuard \;\textbullet\; Layer 3: Non-Zeno Simplex + CBF
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 7: Analytical Redundancy \& CUSUM (3 min Solution - part 2)
+% -----------------------------------------------------------------------------
+\begin{frame}{Layer 1: Physics residuals \& CUSUM isolate faults}
+  \begin{columns}[T]
+    \begin{column}{0.38\linewidth}
+      \small
+      \begin{itemize}
+        \item Exact $1\text{ h}$ thermal \& $P/T$-scaled gas models cross-check sensors.
+        \item Two-sided CUSUM: $g^\pm_k = \max(0, g^\pm_{k-1} \pm r_k - \kappa) > h$.
+        \item Exact power/flow checks isolate actuator faults first.
+        \item Justifies \texttt{DETECT\_MIN} preconditions cleanly.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.61\linewidth}
+      \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig8_cusum_drift_and_bias.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 8: Subsystems (Water, Root-Zone, Power, Lighting) (3 min Solution - part 3)
+% -----------------------------------------------------------------------------
+\begin{frame}{Coupled water, power, and age-aware lighting control}
+  \begin{itemize}
+    \item \textbf{Water \& Root Zone:} Vapor-balance + $\text{CO}_2$ uptake (\texttt{0.61 L/mol}) estimator cross-checked with sump sensor; holds $24\text{ h} / \ge 5\text{ L}$ buffer.
+    \vspace{6pt}
+    \item \textbf{Power Arbitration:} \texttt{PowerBudgetSupervisor} enforces \texttt{Heater $\to$ Lamps $\to$ Recycler} above the battery reserve.
+    \vspace{6pt}
+    \item \textbf{Lighting v2 \& \texttt{LampMonitor}:} Dims on \textbf{battery hours left} (\texttt{48/96/168 h} by crop age) \textbf{only while heater is idle}; separates weak lamps from bad PAR sensors.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 9: Non-Zeno Hybrid Automaton (3 min Solution - part 4)
+% -----------------------------------------------------------------------------
+\begin{frame}{Layer 3: Non-Zeno 4-mode hybrid automaton prevents chatter}
+  \begin{columns}[T]
+    \begin{column}{0.37\linewidth}
+      \small
+      \begin{itemize}
+        \item Modes: \texttt{NOMINAL} $\to$ \texttt{DEGRADED} $\to$ \texttt{SAFE\_HOLD} $\to$ \texttt{EMERGENCY}.
+        \item Immediate escalation ($\le 1\text{ tick}$); $6$-tick calm dwell per downward step.
+        \item Protocols \texttt{P1}--\texttt{P6}: fused fallback, \texttt{P2} $\text{CO}_2$ uptake hold, \texttt{P3} $\pm 150\text{ W}$ FF clamp, \texttt{P6} sanitizer.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.62\linewidth}
+      \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig9_non_zeno_hybrid_automaton.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 10: Discrete-Time CBF (3 min Solution - part 5)
+% -----------------------------------------------------------------------------
+\begin{frame}{Layer 3: Discrete CBF proves $\{T \ge 16\,^\circ\text{C}\}$ invariant}
+  \begin{columns}[T]
+    \begin{column}{0.38\linewidth}
+      \small
+      \begin{itemize}
+        \item Barrier $h(T) = T - 16\,^\circ\text{C}$, enforcing $h(T^+) \ge (1-\gamma)h(T)$, $\gamma = 0.5$.
+        \item Over-approximates $T_{\text{ext}}$ with step minimum (\texttt{sound}).
+        \item Worst night needs $2.12\text{ kW}$ vs. $15.2\text{ kW}$ lamps ($\sim 7\times$ margin).
+        \item Keeps $600\text{ W}$ probe so burnout stays observable.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.61\linewidth}
+      \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig7_cbf_forward_invariance.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 11: Results - Heater Burnout Live Demo (3 min Results - part 1)
+% -----------------------------------------------------------------------------
+\begin{frame}{Results: CBF holds $20.5\text{--}25.0\,^\circ\text{C}$ during 72 h heater burnout}
+  \begin{columns}[T]
+    \begin{column}{0.34\linewidth}
+      \small
+      \begin{itemize}
+        \item Live BioSim (\texttt{final\_demo.py}), burnout ticks $300\text{--}372$.
+        \item \textbf{Unshielded:} freezes to $-4.8\,^\circ\text{C}$, fails 4 STL specs ($\rho = -11.8\,^\circ\text{C}$).
+        \item \textbf{Fail-safe ON:} ramps lamps to $2.24\text{ kW}$; $0$ specs failed ($\rho = +7.0\,^\circ\text{C}$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.65\linewidth}
+      \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig1_heater_burnout_cbf_stl.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 12: Results - Atmosphere \& CO2 (3 min Results - part 2)
+% -----------------------------------------------------------------------------
+\begin{frame}{Results: Fusion \& P2 block sensor lies and expose HSR-01}
+  \begin{columns}[T]
+    \begin{column}{0.35\linewidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Atmosphere checks:} \textbf{8/8 PASS} live ($-12\,^\circ$C bias RMS: $6.58 \to 0.11\,^\circ\text{C}$).
+        \item \texttt{P2} uptake hold stops \texttt{0 ppm} starvation \& \texttt{1590 ppm} over-injection.
+        \item Stuck-open valve hits \texttt{16,748 ppm} $\to$ hardware valve \texttt{HSR-01}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.64\linewidth}
+      \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig5_co2_failsafe_and_hsr01.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 13: Results - Dust Storms \& Water Loop (3 min Results - part 3)
+% -----------------------------------------------------------------------------
+\begin{frame}{Results: Radiator + storm mode ride out 14-day dust storms}
+  \begin{columns}[T]
+    \begin{column}{0.39\linewidth}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{4pt}
+        \item Radiator raised nominal yield $29.7 \to 32.6\text{ kg}$ ($21.2\text{--}24.7\,^\circ\text{C}$).
+        \item $14\text{ d}$ storms (\texttt{v2}): $31.3\text{--}31.5\text{ kg}$, $0$ dark/short h, $14.9\text{--}32.4\text{ kWh}$ min.
+        \item Water (\texttt{MathUtils.exp} fix): $35.5\text{ kg}$, $80.4\text{ L}$ recycled, $0.089\text{ L}$ RMS (7 faults).
+        \item $21\text{ d}$ storm hits $5\text{ kWh}$ cutoff ($-17.8\,^\circ\text{C}$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.60\linewidth}
+      \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig3_storm_energy_yield_tradeoff.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 14: Results - STL Falsification (3 min Results - part 4)
+% -----------------------------------------------------------------------------
+\begin{frame}{Results: Falsification cut violations to 0 and found real bugs}
+  \begin{columns}[T]
+    \begin{column}{0.36\linewidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Live BioSim falsifier:} \textbf{0} violations (\texttt{+4.38 $^\circ$C} \texttt{SSR-01} margin); \texttt{288} offline + \texttt{4} live \texttt{pytest} pass.
+        \item \textbf{Bugs falsification found:}
+          \begin{itemize}\footnotesize
+            \item \texttt{HSR-01} ($\text{CO}_2$ valve)
+            \item \texttt{HSR-02} ($0.95$ heater ratio)
+            \item \texttt{600 W} probe \& \texttt{SAFE\_HOLD} clamp
+            \item \texttt{F-3} (bias during burnout)
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.63\linewidth}
+      \includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../figures/fig4_falsification_margins.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 15: Challenges, Limitations \& Conclusion (1 min)
+% -----------------------------------------------------------------------------
+\begin{frame}{Challenges, limitations, and key takeaway}
+  \begin{itemize}
+    \item \textbf{Hardest challenge:} Separating sensor faults from true cooling across $1\text{ h}$ lag \& coupled lamp/heat/battery dynamics.
+    \vspace{5pt}
+    \item \textbf{Four honest limitations \& next steps:}
+      \begin{itemize}\small
+        \item Stuck-open $\text{CO}_2$ valve (\texttt{HSR-01}) $\to$ series hardware shutoff valve
+        \item Storms $>14\text{ d}$ exhaust battery $\to$ lowered storm thermal setpoint + RTG baseload
+        \item Concurrent bias during burnout (\texttt{F-3}) $\to$ keep \texttt{ThermalEstimator} on \texttt{power.heater\_draw}
+        \item Idealized radiator \& live RH reservoir drift (\texttt{SSR-25}) $\to$ signed vapor balance \& radiator faults
+      \end{itemize}
+    \vspace{5pt}
+    \item \textbf{Takeaway:} \textit{Detecting faults isn't enough—models let us act safely, barrier functions prove invariance, and falsification reveals where software ends.}
+  \end{itemize}
+\end{frame}
+
+\end{document}

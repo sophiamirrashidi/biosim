@@ -72,3 +72,32 @@ $$\square\,\big(\text{fault}_{ch} \implies \lozenge_{[0, d_{\text{kind}}]}\,\tex
 - **CBF Floor `T_floor = 16.0 °C`, $\gamma = 0.5$ (`safety/failsafe.py`):** `16 °C` (`WARNING_LOW`) leaves a `9 °C` buffer above `7 °C` (`SSR-01`) to absorb mismatch in $C_{\text{th}}/UA$, and $\gamma = 0.5$ guarantees `{T >= 16}` is forward-invariant (while halving any excursion below `16 °C` per tick) under worst-case $T_{\text{ext}}$ across the tick.
 - **Heater probe `600 W` (`P4`) & `heater_degraded_ratio = 0.95` (`HSR-02`):** Setting the failed heater to `0 W` hid burnout from `AtmosphereTemperatureMonitor` (which checks `cmd > 500 W`), causing flag chattering; `600 W` keeps burnout observable and recovery detectable. Raising the degradation ratio from `0.80` to `0.95` fixed falsifier finding `F-2` (`80–90%` heater loss previously went unflagged and blamed the temp sensor).
 - **Hardware isolation valve (`HSR-01` / `F-1`):** Falsification confirmed a stuck-open $\text{CO}_2$ valve reaches `16,873 ppm` regardless of software commands (`SSR-02` uncontainable in software).
+
+---
+
+## 4. Explicit Assumptions & What We Did Not Model
+
+### A. Thermal & Radiator Assumptions (`thermal/model.py`, `README.md`)
+- **Single-node lumped cabin:** Assumes uniform cabin air/shell temperature (no spatial gradients, airflow stratification, or leaf microclimate) and fixed, known $C_{\text{th}} = 1{,}771{,}225\text{ J/K}$ and $UA = 14.0\text{ W/K}$.
+- **Piecewise-constant hourly inputs:** Thermal ODE integration holds $T_{\text{ext}}$, $P_{\text{lamp}}$, $P_{\text{heater}}$, and $u_{\text{rad}}$ constant over each `1 h` tick (the CBF conservatively uses the colder of tick $k$ and $k+1$ for $T_{\text{ext}}$).
+- **No biogenic/evaporative heat term coupled:** `biogenic_power_W` defaults to `0.0` in `HybridPlant`; latent transpiration cooling is not subtracted from the thermal energy balance.
+- **Idealized radiator (`cmd.radiator_frac`):** Modeled only in Python (not inside BioSim), draws **0 W** electrical power (no pump/louver draw), has **no actuator faults** (cannot stick open at night or closed in the day), and never pumps heat inward when $T_{\text{in}} \le T_{\text{ext}}$.
+- **Storms don't alter $T_{\text{ext}}(t)$:** Dust storms only reduce `Solar_Array` generation; Mars exterior temperature still follows the clear-sky diurnal cosine wave.
+
+### B. Biological, Atmospheric & Hardware-Loop Omissions
+- **Uncrewed single-shelf habitat:** One `10 m²` lettuce bed only (`runTillCrewDeath="false"`), with **no crew** respiration ($\text{O}_2$/$\text{CO}_2$/humidity), airlock cycling, or hull leaks.
+- **Open $\text{CO}_2$ supply & passive $\text{O}_2$/pressure:** `MarsAtmosphereCompressorModel` (`thermal/compressor.py`) is standalone and not piped into BioSim's `CO2_Store` (`200 mol`, which empties around tick `1140` in a second crop cycle). There is no active $\text{O}_2$ scrubber/vent or $\text{N}_2$ makeup controller.
+- **No light/temperature growth modeling in `FakePlant`:** `FakePlant` models fitted gas/water rates only; it keeps $\text{O}_2$ and pressure constant (`SSR-03` trivial offline) and does not vary biomass yield with light (`storm_run.py --fake` always yields `35.5 kg`).
+- **Crop death is invisible over REST:** BioSim's `Plant.kill()` resets the shelf before REST reads it (`results/light_experiment.md`), so runtime monitors cannot observe crop death from `obs`.
+- **Single-shelf, leak-free vapor balance (`estimators/water.py`):** `ReservoirEstimator` assumes only crop transpiration and `Dehumidifier` move cabin water vapor and clips negative vapor deltas with `max(0, ...)`.
+
+### C. Fault-Space & Verification Boundaries (`safety/README.md`, `test_fault_requirements.py`)
+- **Bounded concurrency & noise preconditions:** Assumes `1–2` concurrent faults and evaluates detection deadlines (`SSR-10..14`) only above `DETECT_MIN`.
+- **Unmodeled / unmonitored fault channels:**
+  - No Python-side fault detectors for `Solar_Array` dust storms or permanent `Water_Recycler` failures (2 strict `xfail`s in `test_fault_requirements.py`).
+  - `water_power_sensors.py` is unit-tested only and not wired into `FailSafeSupervisor` or falsification.
+  - Concurrent temperature bias during heater burnout (`F-3`) is unflagged by `AtmosphereTemperatureMonitor` (`xfail`, though `SSR-01` still holds).
+  - Hardware isolation valve (`HSR-01`) for a stuck-open $\text{CO}_2$ injector (`F-1`) is allocated to hardware, not simulated as an independent valve.
+- **Bounded falsification scope:** `sensor_safety_check.py` searches over atmosphere sensors + `cmd.heater_W` (not root-zone, PAR/lamps, radiator, solar, or recycler), and falsification finds counterexamples rather than proving global absence.
+- **Energy exhaustion beyond ~14-day storms:** The CBF guarantee assumes adequate electrical power (`~1.9 kW` needed at `-120 °C`). In `21-day` dust storms, the `200 kWh` battery hits its `5 kWh` cutoff, starving both heater and lamps and freezing the cabin (`-17.8 °C`).
+
