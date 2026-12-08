@@ -74,6 +74,6 @@ Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivat
 
 ---
 
-### Backup Slide (Q&A Only) — Live BioSim + OpenMCT Protected Telemetry (Slide 18)
+### Slide 18 (Optional Appendix) — Live BioSim + OpenMCT
 - **Left (`burnoutprotected.png`):** Protected `burnout` run showing cabin holding `20.9–25.0 °C`, LED grow lamps automatically surging to `~2.24 kW` at night, and the `600 W` heater observability probe checking recovery.
 - **Right (`scenarios.png`):** Simultaneous 3-fault `showcase` run surviving `-400 ppm` CO₂ bias, heater burnout, and a `50%` dust storm solar drop end-to-end on live OpenMCT.
