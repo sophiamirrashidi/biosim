@@ -15,6 +15,9 @@
 \definecolor{Navy}{HTML}{0F172A}
 \definecolor{AccentBlue}{HTML}{1D4ED8}
 \definecolor{MutedGray}{HTML}{475569}
+\definecolor{LightBg}{HTML}{F8FAFC}
+\definecolor{PassGreen}{HTML}{15803D}
+\definecolor{FailRed}{HTML}{B91C1C}
 \setbeamercolor{frametitle}{fg=Navy}
 \setbeamerfont{frametitle}{series=\bfseries,size=\large}
 \setbeamercolor{itemize item}{fg=AccentBlue}
@@ -48,19 +51,35 @@
 % SLIDE 2: Motivation (1 min)
 % -----------------------------------------------------------------------------
 \begin{frame}{An uncrewed Mars greenhouse must survive without Earth}
-  \begin{itemize}
-    \item \textbf{Pre-deployment mission:} $10\text{ m}^2$ hydroponic lettuce ($672\text{ h}$ cycle) ahead of crew arrival under $-120\,^\circ\text{C}$ nights and weeks-long dust storms ($\sim 6\%$ solar).
-    \vspace{6pt}
-    \item \textbf{Why Earth can't babysit:} Up to \textbf{44-min round-trip light delay}, intermittent DSN passes, and conjunction blackouts prohibit ground recovery—while an unheated night loses up to $\sim 4\,^\circ\text{C/h}$.
-    \vspace{6pt}
-    \item \textbf{Baseline gap:} NASA BioSim 2.0.0 advances biology at \textbf{$1\text{ h}$ ticks} without Mars thermal balance, observable water state, or fault safety.
-    \vspace{6pt}
-    \item \textbf{Goal:} Guarantee autonomous survival at the $1\text{ h}$ plant boundary when sensors and hardware fail.
-  \end{itemize}
+  \begin{columns}[c]
+    \begin{column}{0.46\linewidth}
+      \begin{itemize}
+        \setlength\itemsep{10pt}
+        \item \textbf{Mission:} $10\text{ m}^2$ lettuce ($672\text{ h}$) running uncrewed ahead of astronauts.
+        \item \textbf{Harsh Mars:} $-120\,^\circ\text{C}$ nights ($\sim 4\,^\circ\text{C/h}$ drop) + $\sim 6\%$ storm solar.
+        \item \textbf{No Earth loop:} Up to $44\text{ min}$ light RTT + conjunction blackouts.
+        \item \textbf{Baseline gap:} BioSim steps at $1\text{ h}$ ticks without thermal physics or safety assurance.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.52\linewidth}
+      \begin{center}
+        \fcolorbox{MutedGray}{LightBg}{%
+          \begin{minipage}[c][0.56\textheight][c]{0.92\linewidth}
+            \centering
+            \color{MutedGray}\small
+            \textbf{[OpenMCT Live Screenshot Slot]}\\[10pt]
+            \footnotesize Unprotected night heater burnout freeze\\
+            (\texttt{burnout --no-failsafe})\\[8pt]
+            \scriptsize Cabin plunges $< 0\,^\circ\text{C}$ without backup control
+          \end{minipage}%
+        }
+      \end{center}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % -----------------------------------------------------------------------------
-% SLIDE 3: Farm Entities & Sensors (2 min Problem - visual plant overview)
+% SLIDE 3: Farm Entities & Sensors (Problem - visual plant overview)
 % -----------------------------------------------------------------------------
 \begin{frame}{Mars greenhouse farm: physical entities, flows, and sensors}
   \begin{center}
@@ -69,48 +88,79 @@
 \end{frame}
 
 % -----------------------------------------------------------------------------
-% SLIDE 4: Problem Definition (2 min - part 2)
+% SLIDE 4: Problem Definition Part 1 - The Control Game
 % -----------------------------------------------------------------------------
-\begin{frame}{Problem: Guarantee hard temporal invariants over partial, delayed state}
+\begin{frame}{Problem (1/2): Guarantee safety over partial, delayed state}
   \begin{center}
-    \large
-    $\displaystyle \text{Find policy } \pi:\ y(0..k) \mapsto u(k) \quad \text{s.t.}\quad \forall f \in F:\ \mathrm{run}(\pi, f) \models \varphi_{\text{hard}}$
+    \normalsize
+    $\displaystyle \text{Find causal policy } \pi:\ y(0..k) \mapsto u(k) \quad \text{s.t.}\quad \forall f \in F:\ \mathrm{run}(\pi, f) \models \varphi_{\text{hard}}$
+    \vspace{4pt}
+    \includegraphics[width=0.92\linewidth,height=0.66\textheight,keepaspectratio]{../figures/problem_control_loop.png}
   \end{center}
-  \vspace{6pt}
-  \begin{itemize}
-    \item \textbf{Plant \& Lag ($\Delta t = 1\text{ h}$):} $x_{k+1} = f(x_k, u_{k-1}, w_k, f^{\text{act}}_k)$; truth $x_k$ hidden behind corrupted $y_k = h(x_k) + f^{\text{sens}}_k$.
-    \item \textbf{Adversarial Faults $F$:} Sensor (\texttt{bias, drift, stuck, dropout, noise}) + actuator/plant (\texttt{heater, CO2 valve, lamps, solar}).
-    \item \textbf{Hard Constraints $\varphi_{\text{hard}}$:} $7\text{--}32\,^\circ\text{C}$ always ($0/35\,^\circ\text{C}$ crop kill); $\text{CO}_2 \le 5000\text{ ppm}$; habitable $\text{O}_2/P$; $E_{\text{batt}} \ge 10\text{ kWh}$; root-zone $\ge 2\text{ L}$; recover $\ge 15\,^\circ\text{C}$ in $\le 2\text{ h}$.
-    \item \textbf{Assumptions:} Known $C_{\text{th}}, UA$ with exact $1\text{ h}$ thermal ZOH ($\tau = 35.1\text{ h} \gg 1\text{ h}$); $1\text{--}2$ faults above noise floor; sub-second relays in hardware; soft target $18\text{--}25\,^\circ\text{C}$.
-  \end{itemize}
 \end{frame}
 
 % -----------------------------------------------------------------------------
-% SLIDE 4: Perceived Difficulty (2 min - part 2)
+% SLIDE 5: Problem Definition Part 2 - Safety Targets phi_hard
 % -----------------------------------------------------------------------------
-\begin{frame}{Four reasons a simple thermostat fails}
-  \begin{itemize}
-    \item \textbf{1. Hidden truth \& thermal lag:} A $+3.5\,^\circ\text{C}$ sensor bias looks like real warming ($1\text{ h}$ actuation lag, $35\text{ h}$ cabin time constant).
-    \vspace{6pt}
-    \item \textbf{2. Cross-domain coupling:} $90\%$ of lamp power is heat—dimming lamps while heating wastes crop light and saves only $\sim 10\%$.
-    \vspace{6pt}
-    \item \textbf{3. Conflicting goals:} Cooling to stay in $18\text{--}25\,^\circ\text{C}$ throws away afternoon heat needed on cold storm nights (causing multi-hour night heater shortfalls).
-    \vspace{6pt}
-    \item \textbf{4. Unenumerable fault space:} Channels $\times$ kinds $\times$ magnitudes $\times$ timings $\times$ pairs cannot be tested exhaustively.
-  \end{itemize}
+\begin{frame}{Problem (2/2): Hard STL safety requirements ($\varphi_{\text{hard}}$)}
+  \begin{center}
+    \scriptsize
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      \textbf{Domain} & \textbf{Hard Invariant ($\varphi_{\text{hard}}$)} & \textbf{Physical Cliff} \\
+      \midrule
+      Thermal Band & $7\,^\circ\text{C} \le T \le 32\,^\circ\text{C}$ always & Crop kill at $0\,^\circ\text{C}$ / $35\,^\circ\text{C}$ \\
+      \addlinespace[4pt]
+      Atmosphere Gas & $\text{CO}_2 \le 5000\text{ ppm}$;\; $19.5\text{--}23.5\%\,\text{O}_2$;\; $P \ge 65\text{ kPa}$ & Crew safety + hypoxia/fire \\
+      \addlinespace[4pt]
+      Battery Reserve & $E_{\text{batt}} \ge 10\text{ kWh}$ always & $\sim 5\text{ h}$ night heat buffer \\
+      \addlinespace[4pt]
+      Root-Zone Water & $\ge 2\text{ L}$ after $24\text{ h}$ prime & Prevent root dry-out \\
+      \addlinespace[4pt]
+      Heater Recovery & Return $T \ge 15\,^\circ\text{C}$ in $\le 2\text{ h}$, hold $6\text{ h}$ & Survive night burnout ($1\text{ h}$ lag) \\
+      \bottomrule
+    \end{tabular}
+    \vspace{12pt}
+
+    {\small\color{AccentBlue}\textbf{Soft Performance Target:}} Hold $18\text{--}25\,^\circ\text{C}$ growth band \& maximize lettuce harvest when healthy.
+  \end{center}
 \end{frame}
 
 % -----------------------------------------------------------------------------
-% SLIDE 5: Related Work \& Open Gap (2 min - part 3, transition into Solution)
+% SLIDE 6: Perceived Difficulty - Why a Simple Thermostat Fails
+% -----------------------------------------------------------------------------
+\begin{frame}{Why a simple thermostat fails}
+  \begin{center}
+    \includegraphics[width=0.95\linewidth,height=0.77\textheight,keepaspectratio]{../figures/why_thermostat_fails_grid.png}
+  \end{center}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% SLIDE 7: Prior Work & Open Gap
 % -----------------------------------------------------------------------------
 \begin{frame}{Existing baselines leave the autonomy gap open}
-  \begin{itemize}
-    \item \textbf{NASA BioSim (Kortenkamp \& Bell, 2003):} Rich bioregenerative simulator for nominal terrestrial habitats, yet lacked Mars thermal physics and any runtime safety guarantees.
-    \vspace{6pt}
-    \item \textbf{Bb-Simplex (Damare et al., 2024):} Barrier-certified Simplex on DC microgrids, yet assumed clean sensor state and left temporal logic verification to future work.
-    \vspace{6pt}
-    \item \textbf{Open challenge:} Closing this gap over partial, noisy life-support state, $1\text{ h}$ actuation lag, and coupled thermal--biological physics.
-  \end{itemize}
+  \begin{center}
+    \scriptsize
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      \textbf{System} & \textbf{BioSim Crop/Flows} & \textbf{Mars Thermal ODE} & \textbf{Fault-Aware STL Safety} \\
+      \midrule
+      \textbf{NASA BioSim} (2003) & \color{PassGreen}\textbf{\checkmark} & \color{FailRed}\textbf{$\times$} & \color{FailRed}\textbf{$\times$} (no runtime checks) \\
+      \addlinespace[8pt]
+      \textbf{Bb-Simplex} (Damare '24) & \color{FailRed}\textbf{$\times$} (microgrids) & \color{FailRed}\textbf{$\times$} & \color{AccentBlue}\textbf{$\sim$} (clean sensors, no STL) \\
+      \addlinespace[8pt]
+      \textbf{This Work} & \color{PassGreen}\textbf{\checkmark} & \color{PassGreen}\textbf{\checkmark} & \color{PassGreen}\textbf{\checkmark} (CUSUM + CBF + STL) \\
+      \bottomrule
+    \end{tabular}
+    \vspace{14pt}
+
+    \begin{minipage}{0.88\linewidth}
+      \centering\normalsize\color{Navy}
+      \textbf{Open gap:} Guaranteeing survival over \textbf{noisy, delayed, coupled} life-support dynamics under actuator \& sensor faults.
+    \end{minipage}
+  \end{center}
 \end{frame}
 
 % -----------------------------------------------------------------------------

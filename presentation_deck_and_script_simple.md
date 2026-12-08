@@ -1,70 +1,73 @@
-# Clean 16-Slide Deck & Timed 10-Minute Presentation Script
+# Clean 17-Slide Deck & Timed 10-Minute Presentation Script (Simple)
 
-Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivation / 2m Problem / 3m Solution & Formal Reasoning / 3m Results & Findings / 1m Challenges & Conclusion`), with clean, uncluttered slides (`mars_simulation/slides/clean_slides.pdf`) and a **`9:55` verbatim script** (~1,390 words across all 5 team members).
+Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivation / 2m Problem / 3m Solution & Formal Reasoning / 3m Results & Findings / 1m Challenges & Conclusion`), matching the 17-slide visual deck (`mars_simulation/slides/clean_slides.pdf`) in a concise, natural speaking style (**`9:40` total** across all 5 team members).
 
 ---
 
-## Speaker & Timing Overview (`9:55` total — 5 s buffer under 10:00)
+## Speaker & Timing Overview (`9:40` total — 20 s buffer under 10:00)
 
 | Section (Rubric Target) | Slides | Speaker(s) | Time |
 |---|---|---|---:|
 | 1. Motivation (`~1 min`) | Slides 1–2 | **Sophia** | `0:55` |
-| 2. Problem Definition (`~2 min`) | Slides 3–6 | **Sophia** (`1:35`) + **Ameya** (`0:30`) | `2:05` |
-| 3. Solution & Formal Reasoning (`~3 min`) | Slides 7–11 | **Ameya** (`1:20`) + **Toni/Siddhant** (`0:35`) + **Daniel** (`1:05`) | `3:00` |
-| 4. Results & Findings (`~3 min`) | Slides 12–15 | **Daniel** (`0:45`) + **Ameya** (`0:45`) + **Siddhant/Toni** (`0:45`) + **Daniel** (`0:40`) | `2:55` |
-| 5. Challenges & Conclusion (`~1 min`) | Slide 16 | **Daniel** (or **Sophia**) | `1:00` |
-| **Total** | **16 slides** | **All 5 students** | **`9:55`** |
+| 2. Problem Definition (`~2 min`) | Slides 3–7 | **Sophia** (`1:40`) + **Ameya** (`0:25`) | `2:05` |
+| 3. Solution & Formal Reasoning (`~3 min`) | Slides 8–12 | **Ameya** (`1:10`) + **Toni/Siddhant** (`0:35`) + **Daniel** (`1:10`) | `2:55` |
+| 4. Results & Findings (`~3 min`) | Slides 13–16 | **Daniel** (`0:40`) + **Ameya** (`0:40`) + **Siddhant/Toni** (`0:45`) + **Daniel** (`0:40`) | `2:45` |
+| 5. Challenges & Conclusion (`~1 min`) | Slide 17 | **Daniel** (or **Sophia**) | `1:00` |
+| **Total** | **17 slides** | **All 5 students** | **`9:40`** |
 
 ---
 
 ## Slide-by-Slide Verbatim Script
 
 ### Slide 1 — Title (`Sophia`, `0:00 – 0:15`, `15 s`)
-> "Hi everyone, we're Sophia, Ameya, Toni, Siddhant, and Daniel. Today we'll show how we used formal methods and runtime assurance to keep an autonomous Martian greenhouse alive when its sensors and hardware fail."
+> "Hi everyone, we're Sophia, Ameya, Toni, Siddhant, and Daniel. Today we'll show how we used formal methods and runtime assurance to keep an autonomous Mars greenhouse alive when its sensors and hardware fail."
 
 ### Slide 2 — Motivation (`Sophia`, `0:15 – 0:55`, `40 s`)
-> "Picture an uncrewed ten-square-meter hydroponic lettuce greenhouse pre-deploying food on Mars before crew land. Outside, surface temperatures plunge to minus 120 degrees Celsius every night, and dust storms cut solar power to 6 percent for weeks. Even though BioSim steps on a 1-hour boundary, Earth still cannot babysit it: round-trip speed-of-light delay alone reaches 44 minutes, Deep Space Network passes are intermittent, and solar conjunction brings days-long blackouts—while an unheated cabin loses roughly 4 degrees Celsius every hour. NASA BioSim models nominal crops, yet lacked Mars thermal balance, hid root-zone water, and gave no fault safety. So how do we guarantee autonomous survival at the 1-hour boundary when sensors and hardware fail?"
+> "Picture an uncrewed ten-square-meter lettuce greenhouse growing food on Mars before astronauts arrive. Outside, nights plunge to minus 120 degrees Celsius—dropping the cabin four degrees an hour—and dust storms cut sunlight to six percent for weeks. Even at a 1-hour control step, Earth cannot babysit this habitat: light delay alone reaches 44 minutes round-trip, plus communications blackouts. As you can see on the live telemetry here, when a night heater fails without autonomous protection, the crop freezes fast. NASA BioSim simulates the biology, but lacks Mars thermal physics and fault guarantees. So how do we guarantee autonomous survival when sensors and hardware fail?"
 
 ### Slide 3 — Farm Entities & Sensors (`Sophia`, `0:55 – 1:15`, `20 s`)
-> "First, here is our physical farm. Inside a 50-cubic-meter cabin sits a 10-square-meter hydroponic lettuce bed fed by a solar-and-battery power bus, a 5-kilowatt heater, 20-kilowatt-max crop LEDs whose power turns 90 percent into heat, a $\text{CO}_2$ injector, and closed-loop water recycling. Every controller sits behind the bottom observation boundary—reading noisy, delayed temperature, $\text{CO}_2$, PAR light, and root-zone sump probes rather than hidden ground truth."
+> "Here is the physical farm we control. Inside an insulated greenhouse cabin sits our hydroponic lettuce bed, supported by solar panels, battery storage, an electric heater, grow lights—where 90 percent of power turns into cabin heat—plus CO₂ injection and closed-loop water recycling. Our software only sees the blue sensor pills—not the hidden ground truth."
 
-### Slide 4 — Problem Definition (`Sophia`, `1:15 – 1:50`, `35 s`)
-> "Before discussing our solution, here is our precise problem definition. We have a 1-hour discrete-time plant integrating continuous thermal physics ($\tau = 35.1\text{ h} \gg 1\text{ h}$) with BioSim biology, leaving sub-second electrical relays to hardware. Commands act one hour later, and policy $\pi$ sees only corrupted observations $y_k$. Across sensor faults and actuator failures, $\pi$ must guarantee hard STL invariants $\varphi_{\text{hard}}$: cabin 7 to 32 degrees always, $\text{CO}_2$ below 5000 ppm, habitable $\text{O}_2$ and pressure, 10 kilowatt-hours battery margin, at least 2 liters in the root zone after priming, and recovery above 15 degrees within 2 hours of heater loss—assuming known $C_{\text{th}}, UA$ and one to two faults above noise."
+### Slide 4 — Problem (1/2): The Control Game (`Sophia`, `1:15 – 1:40`, `25 s`)
+> "Formally, our problem is a delayed feedback game. Every hour, the plant advances with hidden true state, noisy and half-hour-delayed sensor readings, and one-hour-delayed actuator commands. Using only past observations, our causal policy must satisfy every hard safety invariant across one to two concurrent hardware or sensor faults above the noise floor, assuming known cabin heat parameters."
 
-### Slide 5 — Why This Problem Is Hard (`Sophia`, `1:50 – 2:30`, `40 s`)
-> "Four challenges make this difficult. First, sensor faults can resemble real physical changes. Second, lighting, heating, and battery consumption are tightly coupled. Third, cooling for optimal growth removes heat needed during dust storms. Finally, the continuous and combinatorial fault space cannot be tested exhaustively. These challenges require more than independent controllers. Over to Ameya."
+### Slide 5 — Problem (2/2): Hard STL Safety Requirements (`Sophia`, `1:40 – 2:05`, `25 s`)
+> "This table lists our hard STL survival rules. Cabin temperature must stay between 7 and 32 degrees Celsius at all times so crops never freeze or scorch; gas and pressure stay crew-safe; battery never drops below 10 kilowatt-hours; root-zone water holds at least two liters; and after any heater loss, temperature must recover above 15 degrees within two hours. Only when healthy do we optimize lettuce yield."
 
-### Slide 6 — Prior Work & Open Gap (`Ameya`, `2:30 – 3:00`, `30 s`)
-> "Thanks Sophia. Before turning to our solution, notice why existing work leaves this gap open. NASA BioSim 2.0.0 is an established life-support simulator, yet it models terrestrial habitats without Mars thermal physics or runtime safety guarantees. Meanwhile, Damare et al.'s Bb-Simplex uses barrier certificates to keep microgrids safe, but assumes clean measurements and leaves temporal verification to future work. Closing this over noisy, delayed, coupled life-support physics is the open gap our architecture addresses."
+### Slide 6 — Why a Simple Thermostat Fails (`Sophia`, `2:05 – 2:35`, `30 s`)
+> "Four challenges make a simple thermostat fail. First, sensor bias and lag make a lying probe look like real cooling. Second, grow lights produce 90 percent waste heat, coupling power and temperature. Third, cooling for peak growth vents afternoon heat we need to survive dust storms. Finally, the continuous and combined fault space cannot be tested one scenario at a time. Over to Ameya."
 
-### Slide 7 — System Architecture & Redundancy (`Ameya`, `3:00 – 3:40`, `40 s`)
-> "This diagram shows how our hourly loop enforces strict truth-versus-observation isolation across three layers of redundancy. BioSim plus our thermal ODE steps ground truth, then strips truth-only keys before sensor faults are injected. Layer 1 is analytical redundancy: physics and mass-balance monitors cross-check every sensor. Nominal controllers propose performance commands, which pass through Layer 2—power budgeting and the model-free `SensorGuard`—and finally Layer 3, our Simplex `FailSafeSupervisor`, before hitting the 1-hour REST boundary. Every tick is logged and scored in STL."
+### Slide 7 — Prior Work & Open Gap (`Ameya`, `2:35 – 3:00`, `25 s`)
+> "Thanks Sophia. Existing tools solve pieces of this, but leave an open gap. NASA BioSim handles biology and resource flows well, yet lacks Mars thermal physics and runtime safety checks. Recent Simplex work like Bb-Simplex enforces safety barriers in microgrids, but assumes clean sensors and skips temporal logic verification. Our work bridges all three over noisy, delayed greenhouse dynamics."
 
-### Slide 8 — Layer 1: Analytical Redundancy & CUSUM (`Ameya`, `3:40 – 4:20`, `40 s`)
-> "To tell a lying sensor from a really cooling cabin, we run an exact 1-hour thermal model and a pressure-and-temperature-scaled gas balance in parallel with the plant. Notice why we used two-sided CUSUM on the residual $r_k$: as this live BioSim drift plot shows, healthy noise stays inside the slack $\kappa$, keeping the CUSUM statistic flat at zero for zero false alarms. Under a 0.15-degree-per-hour drift, CUSUM integrates cleanly across threshold $h$ in 6 hours—well inside our 24-hour STL deadline—while inverse-variance fusion holds cabin error near 0.17 degrees. Exact power and flow checks catch actuator failures first so sensors aren't blamed. That mathematical slack also gives us our `DETECT_MIN` noise preconditions. Over to Toni and Siddhant for water, power, and lighting."
+### Slide 8 — System Architecture & Redundancy (`Ameya`, `3:00 – 3:35`, `35 s`)
+> "Our architecture wraps the 1-hour BioSim and thermal loop with strict truth isolation and three layers of redundancy. First, Layer 1 cross-checks every noisy sensor against physics and mass-balance models. Nominal controllers then propose growth commands, which pass through Layer 2—power budgeting and sanity guards—and Layer 3, our hybrid fail-safe supervisor, before touching any actuator. Every run is verified against STL rules."
 
-### Slide 9 — Coupled Resource Subsystems (`Toni` `0:15` + `Siddhant` `0:20`, `4:20 – 4:55`, `35 s`)
-> **[Toni, 15s]:** "BioSim hides the lettuce reservoir from controllers, so we estimate it from vapor balance and $\text{CO}_2$ uptake (`0.61` liters per mole) and hold a compact 5-liter buffer. A sump sensor and the estimator cross-check each other, while `PowerBudgetSupervisor` protects battery reserves by prioritizing heater first, then lamps, then water recycling."
-> **[Siddhant, 20s]:** "In lighting, our experiments showed 75 percent light cuts yield in half, and early blackouts hurt 8 times more than late ones. So `LightingController` v2 dims on estimated battery hours remaining—sooner near harvest—and **only while the heater is idle**, while `LampMonitor` compares power draw against PAR readings to separate weak LEDs from biased light sensors. Now Daniel will explain the formal fail-safe."
+### Slide 9 — Layer 1: Physics Residuals & CUSUM (`Ameya`, `3:35 – 4:10`, `35 s`)
+> "To separate a lying sensor from true cooling, Layer 1 runs exact 1-hour thermal and gas models alongside the plant. As this live drift test shows, normal sensor noise stays inside our deadband, keeping the CUSUM score flat at zero with zero false alarms. When a sensor drifts, CUSUM crosses its threshold in six hours—well inside our 24-hour STL limit—while power checks isolate broken actuators first. Over to Toni and Siddhant."
 
-### Slide 10 — Layer 3: Non-Zeno Hybrid Automaton (`Daniel`, `4:55 – 5:30`, `35 s`)
-> "Thanks Siddhant. Our `FailSafeSupervisor` is a four-mode hybrid automaton: `NOMINAL`, `DEGRADED`, `SAFE_HOLD`, and `EMERGENCY`. Why a hybrid automaton with asymmetric dwell? Because if a noisy flag flickers every hour, naive switching chatters actuators. As this plot verifies, escalation is immediate—zero ticks—to guarantee timing requirements, while stepping down takes six consecutive calm ticks per level, making every trajectory provably non-Zeno. Across modes, protocols P1 through P6 substitute fused values, hold $\text{CO}_2$ at crop uptake, clamp `SAFE_HOLD` heater power within $\pm 150\text{ W}$ of model feedforward, and sanitize commands."
+### Slide 10 — Coupled Water, Power & Lighting (`Toni` `0:15` + `Siddhant` `0:20`, `4:10 – 4:45`, `35 s`)
+> **[Toni, 15s]:** "Because BioSim hides root-zone water from controllers, we estimate it from humidity and plant CO₂ uptake and hold a five-liter buffer. Sump probes cross-check this model, while our power supervisor reserves battery first for heating, then lighting, then water recycling."
+> **[Siddhant, 20s]:** "On lighting, our tests showed early blackouts hurt lettuce yield eight times more than late ones. So our lighting controller dims only when the heater is idle, adapts to crop age and battery hours left, and cross-checks lamp power against light readings. Now Daniel will cover our Layer 3 fail-safe."
 
-### Slide 11 — Layer 3: Discrete-Time CBF (`Daniel`, `5:30 – 6:00`, `30 s`)
-> "In `EMERGENCY`, protocol P4 turns the crop LEDs—where 90 percent of power is heat—into a certified backup heater using a discrete-time Control Barrier Function. We define $h(T) = T - 16\,^\circ\text{C}$ and require $h(T^+) \ge 0.5\,h(T)$ against the coldest exterior temperature over the coming hour. On this phase map, that closed-form law proves the set $\{T \ge 16\,^\circ\text{C}\}$ is forward invariant—needing at most `2.12 kW` of our `15.2 kW` lamps at minus 120 degrees—and keeps a 600-watt probe current on the faulty heater so burnout stays observable."
+### Slide 11 — Layer 3: Non-Zeno Hybrid Automaton (`Daniel`, `4:45 – 5:20`, `35 s`)
+> "Thanks Siddhant. Our Layer 3 supervisor uses four safety modes—nominal, degraded, safe-hold, and emergency—to avoid jerky actuator chatter. When a fault hits, it escalates immediately within one hour to protect safety deadlines. Stepping back down, however, requires six consecutive healthy hours per level, which makes switching flicker-free and mathematically non-Zeno across noisy fault flags."
 
-### Slide 12 — Results: Live Heater Burnout Demo (`Daniel`, `6:00 – 6:45`, `45 s`)
-> "Now let's look at what the experiments prove on live BioSim. In `final_demo.py`, we kill the primary heater for 72 hours at tick 300. Without the fail-safe—the red curve—the monitor flags burnout, yet the cabin freezes to minus 4.8 degrees, violating four STL requirements with robustness minus 11.8 degrees. With our fail-safe—the blue curve—the supervisor enters `EMERGENCY` within 4 hours, ramps lamps up to 2.24 kilowatts on Martian nights, and holds 20.5 to 25.0 degrees—zero violated requirements and a plus 7-degree safety margin."
+### Slide 12 — Layer 3: Discrete-Time CBF (`Daniel`, `5:20 – 5:55`, `35 s`)
+> "In emergency mode, our Control Barrier Function turns the grow lights—90 percent waste heat—into a backup heater. Requiring temperature to recover halfway toward 16 degrees each hour against worst-case night cold proves the cabin stays safely at or above 16 degrees. That takes just 2.12 kilowatts versus 15.2 available, while keeping a small probe current on the heater so burnout remains observable."
 
-### Slide 13 — Results: Atmosphere & CO2 Containment (`Ameya`, `6:45 – 7:30`, `45 s`)
-> "Our atmosphere experiments show that sensor fusion reduces temperature error from 6.58 to 0.11 degrees RMS under severe sensor bias. During CO₂ sensor dropout, the baseline reaches zero ppm, while our mass-balance hold maintains stable concentration. However, a physically stuck-open injector exceeds the 5000 ppm safety limit, demonstrating the need for an independent hardware isolation valve."
+### Slide 13 — Results: Live Heater Burnout (`Daniel`, `5:55 – 6:35`, `40 s`)
+> "Now let's look at live BioSim results. When we kill the main heater for 72 hours, the unprotected controller—in red—sees the failure but still freezes the cabin to minus 4.8 degrees, failing four STL specs. With our fail-safe in blue, the supervisor switches to emergency backup LED heating on Martian nights, holding 20.5 to 25 degrees with zero failures and a plus 7-degree safety margin."
 
-### Slide 14 — Results: Dust Storms & Water Loop (`Siddhant` `0:25` + `Toni` `0:20`, `7:30 – 8:15`, `45 s`)
-> **[Siddhant, 25s]:** "Adding the radiator improves nominal harvest from 29.7 to 32.6 kilograms. During 14-day storms, adaptive lighting and power management maintain over 31 kilograms of harvest without heater shortages, while preserving battery reserves. However, the tested 21-day storm reaches the configured battery reserve and causes freezing."
-> **[Toni, 20s]:** "Our irrigation experiments produced 35.5 kilograms of lettuce while recycling 80.4 liters of water. The root-zone sensor and estimator cross-check detected all seven tested fault scenarios with zero false alarms and a fused estimation RMS error of 0.089 liters."
+### Slide 14 — Results: Atmosphere & CO2 Containment (`Ameya`, `6:35 – 7:15`, `40 s`)
+> "Our atmosphere experiments show that sensor fusion cuts temperature error from 6.58 down to 0.11 degrees RMS under severe bias. During CO₂ sensor dropout, the unprotected baseline starves the crop to zero ppm, while our mass-balance hold keeps concentration steady. However, a physically stuck-open valve still pushes past 5000 ppm, proving why hardware needs an independent shutoff valve."
 
-### Slide 15 — Results: STL Falsification & Design Fixes (`Daniel`, `8:15 – 8:55`, `40 s`)
-> "We used STL falsification to actively search for counterexamples. In our reported live experiment, the fail-safe reduced observed violations to zero while maintaining a positive thermal robustness margin of 4.38 degrees. Falsification also directly improved our design, tightening heater degradation detection to 95 percent and identifying the need for a hardware CO₂ isolation valve."
+### Slide 15 — Results: Dust Storms & Water Loop (`Siddhant` `0:25` + `Toni` `0:20`, `7:15 – 8:00`, `45 s`)
+> **[Siddhant, 25s]:** "Adding passive radiator cooling lifts nominal harvest from 29.7 to 32.6 kilograms. During 14-day dust storms, daytime heat banking and age-aware lighting maintain over 31 kilograms of lettuce with zero heating shortfalls and safe battery reserves. Only a 21-day storm drains the battery to its hardware cutoff."
+> **[Toni, 20s]:** "Our irrigation loop grew 35.5 kilograms of lettuce while recycling 80.4 liters of water. Across seven fault tests, the estimator and sump cross-check caught every fault with zero false alarms and 0.089-liter accuracy."
 
-### Slide 16 — Challenges, Scope, Research Gaps & Takeaway (`Daniel`, `8:55 – 9:55`, `60 s`)
-> "Our hardest challenge was separating sensor faults from true thermal loss across a 1-hour actuation lag and tight lamp–heat–battery coupling. Looking honestly at what remains, we separate physical and modeling scope from open research gaps. Physically, a stuck-open $\text{CO}_2$ valve (`HSR-01`) needs a hardware shutoff solenoid, and dust storms beyond 14 days hit First-Law battery capacity limits requiring RTG baseload or larger storage. In scope, we modeled an uncrewed single-node cabin with an idealized fault-free radiator and deferred sub-hour relays to hardware. Finally, three open research problems remain: sub-noise signal limits below CUSUM slack, adaptive barrier functions under uncertain thermal parameters, and compositional proofs—beyond falsification—over coupled biological–thermal dynamics. Our takeaway is simple: detecting a fault isn't enough—you need physical models to act safely, barrier functions to prove invariance, and falsification to show where software ends. Thank you!"
+### Slide 16 — Results: STL Falsification (`Daniel`, `8:00 – 8:40`, `40 s`)
+> "Finally, we threw an automated STL falsifier across random and adversarial fault schedules to break our controller. Without the fail-safe, falsification finds dozens of crashes; with it active, violations drop to zero across all 293 offline and 4 live tests, keeping at least a plus 4.02-degree live margin. Falsification also directly uncovered our hardware valve boundary and a 95-percent heater degradation rule."
+
+### Slide 17 — Challenges, Scope, Research Gaps & Takeaway (`Daniel`, `8:40 – 9:40`, `60 s`)
+> "Our hardest engineering challenge was telling a lying temperature probe apart from true cooling across a 1-hour delay and coupled light-heat dynamics. Honestly scoping what remains: two physical walls stand out—a stuck-open CO₂ valve needs a hardware solenoid, and dust storms past 14 days outlast finite batteries without nuclear baseload. In modeling scope, we treated the cabin as one lumped node with an idealized radiator and deferred sub-hour relays to hardware. Three open research gaps remain: detecting subtle faults below sensor noise, adaptive barriers when thermal parameters shift, and compositional formal proofs across the full biological-thermal loop. Our key takeaway is simple: detecting faults isn't enough—physics models let us act safely, barriers prove invariance, and falsification reveals where software ends. Thank you!"

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 733" width="1600" height="733" font-family="Helvetica Neue, Arial, sans-serif">
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#334155"/></marker>
+</defs>
+<rect width="1600" height="733" fill="#FFFFFF"/>
+<rect x="55" y="30" width="720" height="316" rx="18" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.8"/>
+<circle cx="103" cy="78" r="24" fill="#DC2626"/>
+<text x="103" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">1</text>
+<text x="143" y="86" font-size="25" font-weight="700" fill="#0F172A">Hidden Truth &amp; Lag</text>
+<rect x="83" y="118" width="664" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<rect x="105" y="148" width="176" height="54" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<text x="193" y="181" text-anchor="middle" font-size="16.5" font-weight="700" fill="#7F1D1D">Actuator (k-1)</text>
+<rect x="323" y="148" width="176" height="54" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<text x="411" y="181" text-anchor="middle" font-size="16.5" font-weight="700" fill="#7F1D1D">1 h Plant Delay</text>
+<rect x="545" y="148" width="176" height="54" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+<text x="633" y="181" text-anchor="middle" font-size="16.5" font-weight="700" fill="#7F1D1D">Noisy Probe y_k</text>
+<line x1="281" y1="175" x2="317" y2="175" stroke="#334155" stroke-width="2.6" marker-end="url(#arr)"/>
+<line x1="499" y1="175" x2="539" y2="175" stroke="#334155" stroke-width="2.6" marker-end="url(#arr)"/>
+<text x="85" y="274" font-size="21" font-weight="700" fill="#0F172A">+3.5 °C sensor bias looks like real warming</text>
+<text x="85" y="310" font-size="17.5" fill="#475569">Mistakes appear 1 h late across a 35 h thermal lag</text>
+<rect x="825" y="30" width="720" height="316" rx="18" fill="#FFFBEB" stroke="#D97706" stroke-width="2.8"/>
+<circle cx="873" cy="78" r="24" fill="#D97706"/>
+<text x="873" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">2</text>
+<text x="913" y="86" font-size="25" font-weight="700" fill="#0F172A">Tight Subsystem Coupling</text>
+<rect x="853" y="118" width="664" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<rect x="877" y="148" width="166" height="54" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+<text x="960" y="181" text-anchor="middle" font-size="16.5" font-weight="700" fill="#78350F">Battery</text>
+<rect x="1097" y="148" width="166" height="54" rx="10" fill="#FFEDD5" stroke="#D97706" stroke-width="1.8"/>
+<text x="1180" y="181" text-anchor="middle" font-size="16.5" font-weight="700" fill="#78350F">LEDs (10% PAR)</text>
+<rect x="1327" y="148" width="166" height="54" rx="10" fill="#FEE2E2" stroke="#D97706" stroke-width="1.8"/>
+<text x="1410" y="181" text-anchor="middle" font-size="16.5" font-weight="700" fill="#78350F">90% Cabin Heat</text>
+<line x1="1043" y1="175" x2="1091" y2="175" stroke="#334155" stroke-width="2.6" marker-end="url(#arr)"/>
+<line x1="1263" y1="175" x2="1321" y2="175" stroke="#334155" stroke-width="2.6" marker-end="url(#arr)"/>
+<text x="855" y="274" font-size="21" font-weight="700" fill="#0F172A">90% of LED light power becomes cabin heat</text>
+<text x="855" y="310" font-size="17.5" fill="#475569">Dimming LEDs while heating saves only ~10% net power</text>
+<rect x="55" y="382" width="720" height="316" rx="18" fill="#F0F9FF" stroke="#0284C7" stroke-width="2.8"/>
+<circle cx="103" cy="430" r="24" fill="#0284C7"/>
+<text x="103" y="438" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">3</text>
+<text x="143" y="438" font-size="25" font-weight="700" fill="#0F172A">Conflicting Objectives</text>
+<rect x="83" y="470" width="664" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<rect x="113" y="496" width="248" height="62" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/>
+<text x="237" y="533" text-anchor="middle" font-size="17" font-weight="700" fill="#075985">Dump Heat (18–25 °C)</text>
+<text x="415" y="535" text-anchor="middle" font-size="26" font-weight="700" fill="#0F172A">⇄</text>
+<rect x="469" y="496" width="248" height="62" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+<text x="593" y="533" text-anchor="middle" font-size="17" font-weight="700" fill="#92400E">Save Heat for Storm</text>
+<text x="85" y="626" font-size="21" font-weight="700" fill="#0F172A">Cooling for 18–25 °C growth dumps heat</text>
+<text x="85" y="662" font-size="17.5" fill="#475569">Dust storms need banked afternoon heat to survive night</text>
+<rect x="825" y="382" width="720" height="316" rx="18" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2.8"/>
+<circle cx="873" cy="430" r="24" fill="#7C3AED"/>
+<text x="873" y="438" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">4</text>
+<text x="913" y="438" font-size="25" font-weight="700" fill="#0F172A">Unenumerable Fault Space</text>
+<rect x="853" y="470" width="664" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<rect x="875" y="504" width="94" height="44" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="922" y="532" text-anchor="middle" font-size="16" font-weight="700" fill="#5B21B6">bias</text>
+<rect x="979" y="504" width="94" height="44" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="1026" y="532" text-anchor="middle" font-size="16" font-weight="700" fill="#5B21B6">drift</text>
+<rect x="1083" y="504" width="94" height="44" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="1130" y="532" text-anchor="middle" font-size="16" font-weight="700" fill="#5B21B6">stuck</text>
+<rect x="1187" y="504" width="94" height="44" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="1234" y="532" text-anchor="middle" font-size="16" font-weight="700" fill="#5B21B6">dropout</text>
+<rect x="1291" y="504" width="94" height="44" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="1338" y="532" text-anchor="middle" font-size="16" font-weight="700" fill="#5B21B6">burnout</text>
+<rect x="1395" y="504" width="94" height="44" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
+<text x="1442" y="532" text-anchor="middle" font-size="16" font-weight="700" fill="#5B21B6">pairs</text>
+<text x="855" y="626" font-size="21" font-weight="700" fill="#0F172A">5 fault kinds × 7 channels × timing pairs</text>
+<text x="855" y="662" font-size="17.5" fill="#475569">Exhaustive scenario testing cannot cover every failure</text>
+</svg>
