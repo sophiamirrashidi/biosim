@@ -518,8 +518,8 @@ def build_fig4() -> None:
         parts.append(f'<rect x="{bx2:.1f}" y="{yc+4:.1f}" width="{bw2:.1f}" height="18" rx="3" fill="{col_on}"/>')
         parts.append(f'<text x="{bx2+bw2+8:.1f}" y="{yc+18:.1f}" fill="{col_on}" font-size="12" font-weight="700">ON: {v_on:+.2f}</text>')
 
-    parts.append('<text x="890" y="835" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">Normalized Worst-Case STL Robustness Margin (Live BioSim Verified: 0 Counterexamples, Tightest SSR-01 Margin +4.38 °C)</text>')
-    parts.append('<text x="890" y="862" fill="#64748b" font-size="12" text-anchor="middle">Residual open boundaries documented: F-1 (HSR-01 stuck-open CO₂ valve → 16,873 ppm) &amp; F-3 (seed 2 temp bias during burnout, SSR-01 still holds)</text>')
+    parts.append('<text x="890" y="835" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">Normalized Worst-Case STL Robustness Margin (Seeds 1–4 + Live BioSim: 0 Counterexamples, Tightest SSR-01 +3.87 °C / +4.02 °C live)</text>')
+    parts.append('<text x="890" y="862" fill="#64748b" font-size="12" text-anchor="middle">Residual hardware boundary: F-1 (HSR-01 stuck-open CO₂ valve → 16,873 ppm); software finding F-3 closed via measured heater_draw replay.</text>')
     parts.append('</svg>')
 
     svg_path = FIG_DIR / "fig4_falsification_margins.svg"

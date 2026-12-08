@@ -82,14 +82,11 @@ def test_co2_injector_stuck_open_is_contained():
     assert all(r.passed for r in results), report(results)
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="finding F-3: AtmosphereTemperatureMonitor skips its temperature bias test "
-                          "while it reports heater_burnout, so a concurrent sensor bias goes unflagged")
 def test_temperature_bias_during_heater_burnout_is_detected():
-    # counterexample from scripts/sensor_safety_check.py --seed 2
+    # regression check from scripts/sensor_safety_check.py --seed 2 (finding F-3)
     faults = [Fault(tick=334, kind="bias", target="gh.temp_C", params={"offset": 4.58}, duration=80),
               Fault(tick=332, kind="stuck", target="cmd.heater_W", params={"value": 0.0}, duration=21)]
     records, fs = run_scenario(faults, n_ticks=454)
     by_id = {r.req.id: r for r in evaluate(records, fs)}
-    assert by_id["SSR-01"].passed, "cabin survival must hold even here"  # holds today
+    assert by_id["SSR-01"].passed, "cabin survival must hold even here"
     assert by_id["SSR-10"].passed, report(list(by_id.values()))

@@ -13,7 +13,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from actuators import AtmosphereActuatorLayer
 from controllers import HVACTemperatureController, IrrigationController
-from estimators import AtmosphereTemperatureMonitor, MonitorInLoop
+from estimators import AtmosphereTemperatureMonitor, MonitorInLoop, PowerWaterMonitor, PowerWaterMonitorInLoop
 from interface import FakePlant, Fault, TickLogger, run
 from interface.plant import HybridPlant
 from sensors import AtmosphereSensorLayer, chain_sensor_layers
@@ -39,11 +39,12 @@ def safety_layers(failsafe: bool = True, seed: int = 42,
                   heater_degraded_ratio: float = HEATER_DEGRADED_RATIO, **failsafe_kw):
     """(sensor_layer, supervisor, failsafe_supervisor_or_None) for run()."""
     fs = FailSafeSupervisor(**failsafe_kw) if failsafe else None
+    pw_loop = PowerWaterMonitorInLoop(PowerWaterMonitor(), inner_supervisor=fs)
     loop = MonitorInLoop(AtmosphereTemperatureMonitor(temp_sensor_sigma_C=0.15, temp_model_sigma_C=0.25,
                                                       temp_shift_C=1.0, temp_h_sigmas=4.0,
                                                       heater_degraded_ratio=heater_degraded_ratio),
-                         inner_supervisor=fs)
-    return chain_sensor_layers(AtmosphereSensorLayer(seed=seed), loop.sensor_layer), loop.supervisor, fs
+                         inner_supervisor=pw_loop.supervisor)
+    return chain_sensor_layers(AtmosphereSensorLayer(seed=seed), loop.sensor_layer, pw_loop.sensor_layer), loop.supervisor, fs
 
 
 def run_scenario(faults: Sequence[Fault], n_ticks: int = 460, failsafe: bool = True, seed: int = 42,

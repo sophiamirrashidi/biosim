@@ -39,6 +39,8 @@ from controllers import (  # noqa: E402
 from estimators import (  # noqa: E402
     AtmosphereTemperatureMonitor,
     MonitorInLoop,
+    PowerWaterMonitor,
+    PowerWaterMonitorInLoop,
     ReservoirEstimator,
     RootZoneMonitor,
 )
@@ -117,7 +119,8 @@ def run_unified_demo(live: bool = False, url: str = "http://localhost:8009", tic
 
     power_sup = PowerBudgetSupervisor(reserve_Wh=10000.0)
     fs = FailSafeSupervisor(inner_supervisor=power_sup)
-    rz_loop = RootZoneMonitorInLoop(inner_supervisor=fs)
+    pw_loop = PowerWaterMonitorInLoop(PowerWaterMonitor(), inner_supervisor=fs)
+    rz_loop = RootZoneMonitorInLoop(inner_supervisor=pw_loop.supervisor)
     monitor = AtmosphereTemperatureMonitor(
         temp_sensor_sigma_C=0.15,
         temp_model_sigma_C=0.25,
@@ -133,6 +136,7 @@ def run_unified_demo(live: bool = False, url: str = "http://localhost:8009", tic
         LightSensorLayer(seed=42),
         atmo_loop.sensor_layer,
         rz_loop.sensor_layer,
+        pw_loop.sensor_layer,
     )
     actuator_layer = chain_actuator_layers(AtmosphereActuatorLayer(), LightingActuatorLayer())
 

@@ -23,7 +23,7 @@ import pytest
 
 from actuators import AtmosphereActuatorLayer
 from controllers import HVACTemperatureController, IrrigationController
-from estimators import AtmosphereTemperatureMonitor, MonitorInLoop
+from estimators import AtmosphereTemperatureMonitor, MonitorInLoop, PowerWaterMonitor, PowerWaterMonitorInLoop
 from interface import FakePlant, Fault, TickLogger, run
 from interface import bindings
 from interface.plant import HybridPlant
@@ -37,10 +37,11 @@ SAFE_MIN_C, SAFE_MAX_C = 7.0, 32.0  # edge of the CRITICAL band in interface.sen
 
 def detection_layers():
     """(sensor_layer, supervisor) for run(). Add new monitors here."""
+    pw_loop = PowerWaterMonitorInLoop(PowerWaterMonitor(), inner_supervisor=FailSafeSupervisor())
     loop = MonitorInLoop(AtmosphereTemperatureMonitor(temp_sensor_sigma_C=0.15, temp_model_sigma_C=0.25,
                                                       temp_shift_C=1.0, temp_h_sigmas=4.0),
-                         inner_supervisor=FailSafeSupervisor())
-    return chain_sensor_layers(AtmosphereSensorLayer(seed=42), loop.sensor_layer), loop.supervisor
+                         inner_supervisor=pw_loop.supervisor)
+    return chain_sensor_layers(AtmosphereSensorLayer(seed=42), loop.sensor_layer, pw_loop.sensor_layer), loop.supervisor
 
 
 def hold_co2(obs: Dict[str, Any]) -> Dict[str, float]:
@@ -134,14 +135,12 @@ def test_co2_injector_stuck_open_is_detected():
                     must_stay_clear=["co2_faults"])
 
 
-# BioSim malfunctions with no Python-side detection
+# BioSim malfunctions with Python-side detection
 
-@xfail
 def test_dust_storm_on_solar_array_is_detected():
     assert_detected(malfunction(bindings.SOLAR), must_flag="solar")
 
 
-@xfail
 def test_water_recycler_failure_is_detected():
     # in BioSim this one is permanent: clearing the malfunction never restores the recycler
     assert_detected(malfunction(bindings.RECYCLER), must_flag="recycler")

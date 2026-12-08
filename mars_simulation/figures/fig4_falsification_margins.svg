@@ -12,8 +12,8 @@
 <line x1="380" y1="211.0" x2="1470" y2="211.0" stroke="#e2e8f0" stroke-width="1"/>
 <rect x="470.0" y="157.0" width="450.0" height="18" rx="3" fill="#dc2626"/>
 <text x="462.0" y="171.0" fill="#dc2626" font-size="12" font-weight="700" text-anchor="end">OFF: -16.54</text>
-<rect x="920.0" y="179.0" width="182.4" height="18" rx="3" fill="#1d4ed8"/>
-<text x="1110.4" y="193.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +4.05</text>
+<rect x="920.0" y="179.0" width="180.9" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1108.9" y="193.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +4.02</text>
 <text x="275" y="257.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-10 (Temp Detect)</text>
 <line x1="380" y1="287.0" x2="1470" y2="287.0" stroke="#e2e8f0" stroke-width="1"/>
 <rect x="920.0" y="233.0" width="450.0" height="18" rx="3" fill="#94a3b8"/>
@@ -42,8 +42,8 @@
 <line x1="380" y1="591.0" x2="1470" y2="591.0" stroke="#e2e8f0" stroke-width="1"/>
 <rect x="875.0" y="537.0" width="45.0" height="18" rx="3" fill="#dc2626"/>
 <text x="867.0" y="551.0" fill="#dc2626" font-size="12" font-weight="700" text-anchor="end">OFF: -1.00</text>
-<rect x="920.0" y="559.0" width="171.9" height="18" rx="3" fill="#1d4ed8"/>
-<text x="1099.9" y="573.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +3.82</text>
+<rect x="920.0" y="559.0" width="181.8" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1109.8" y="573.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +4.04</text>
 <text x="275" y="637.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-24 (Cmd Bounds)</text>
 <line x1="380" y1="667.0" x2="1470" y2="667.0" stroke="#e2e8f0" stroke-width="1"/>
 <rect x="920.0" y="613.0" width="450.0" height="18" rx="3" fill="#94a3b8"/>
@@ -56,6 +56,6 @@
 <text x="932.0" y="703.0" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="start">OFF: +0.00</text>
 <rect x="920.0" y="711.0" width="225.0" height="18" rx="3" fill="#1d4ed8"/>
 <text x="1153.0" y="725.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +0.50</text>
-<text x="890" y="835" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">Normalized Worst-Case STL Robustness Margin (Live BioSim Verified: 0 Counterexamples, Tightest SSR-01 Margin +4.38 °C)</text>
-<text x="890" y="862" fill="#64748b" font-size="12" text-anchor="middle">Residual open boundaries documented: F-1 (HSR-01 stuck-open CO₂ valve → 16,873 ppm) &amp; F-3 (seed 2 temp bias during burnout, SSR-01 still holds)</text>
+<text x="890" y="835" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">Normalized Worst-Case STL Robustness Margin (Seeds 1–4 + Live BioSim: 0 Counterexamples, Tightest SSR-01 +3.87 °C / +4.02 °C live)</text>
+<text x="890" y="862" fill="#64748b" font-size="12" text-anchor="middle">Residual hardware boundary: F-1 (HSR-01 stuck-open CO₂ valve → 16,873 ppm); software finding F-3 closed via measured heater_draw replay.</text>
 </svg>

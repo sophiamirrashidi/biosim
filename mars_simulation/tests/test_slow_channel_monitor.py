@@ -76,22 +76,22 @@ def test_noise_free_constant_signal_is_not_called_stuck():
 _jitter = random.Random(11)
 
 
-def _obs(heater_draw: float, pressure: float = 101.0):
+def _obs(heater_draw: float, pressure: float = 101.0, temp_C: float = 22.0):
     # tiny jitter so the existing temperature and CO2 stuck checks see live sensors
     j = _jitter.uniform(-1e-3, 1e-3)
     return {"time.hour_of_day": 3.0, "power.store_level": 100000.0, "power.heater_draw": heater_draw,
-            "gh.temp_C": 22.0 + j, "gh.co2_ppm": 1200.0 + j, "gh.o2_frac": 0.21 + j * 1e-3,
+            "gh.temp_C": temp_C + j, "gh.co2_ppm": 1200.0 + j, "gh.o2_frac": 0.21 + j * 1e-3,
             "gh.pressure_kPa": pressure + j,
             "co2.injected_mol": 0.0, "crop.s0.co2_inhaled_mol": 0.0}
 
 
 def test_heater_at_half_output_is_degraded_not_burnout():
     mon = AtmosphereTemperatureMonitor()
-    mon.update(_obs(0.0), {"cmd.heater_W": 1500.0})
-    assert mon.update(_obs(1500.0), {"cmd.heater_W": 1500.0})["actuator_faults"] == []
-    out = mon.update(_obs(750.0), {"cmd.heater_W": 1500.0})
+    mon.update(_obs(0.0, temp_C=mon.thermal_est.lag_temp_C), {"cmd.heater_W": 1500.0})
+    assert mon.update(_obs(1500.0, temp_C=mon.thermal_est.lag_temp_C), {"cmd.heater_W": 1500.0})["actuator_faults"] == []
+    out = mon.update(_obs(750.0, temp_C=mon.thermal_est.lag_temp_C), {"cmd.heater_W": 1500.0})
     assert out["actuator_faults"] == ["heater_degraded"] and out["temp_faults"] == []
-    assert mon.update(_obs(0.0), {"cmd.heater_W": 1500.0})["actuator_faults"] == ["heater_burnout"]
+    assert mon.update(_obs(0.0, temp_C=mon.thermal_est.lag_temp_C), {"cmd.heater_W": 1500.0})["actuator_faults"] == ["heater_burnout"]
 
 
 def test_heater_limited_by_an_empty_battery_is_not_degraded():
@@ -103,8 +103,8 @@ def test_heater_limited_by_an_empty_battery_is_not_degraded():
 def test_biased_pressure_does_not_rescale_the_co2_model():
     mon = AtmosphereTemperatureMonitor()
     for _ in range(5):
-        before = mon.update(_obs(0.0), {"cmd.heater_W": 1500.0})
-    out = mon.update(_obs(0.0, pressure=106.0), {"cmd.heater_W": 1500.0})
+        before = mon.update(_obs(1500.0, temp_C=mon.thermal_est.lag_temp_C), {"cmd.heater_W": 1500.0})
+    out = mon.update(_obs(1500.0, pressure=106.0, temp_C=mon.thermal_est.lag_temp_C), {"cmd.heater_W": 1500.0})
     assert out["pressure_faults"] == ["high_bias"] and out["co2_faults"] == []
     # +5 kPa taken at face value would lower the model by ~5 %, about 57 ppm
     assert abs(out["co2_model_est_ppm"] - before["co2_model_est_ppm"]) < 10.0
