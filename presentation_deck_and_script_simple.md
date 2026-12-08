@@ -71,3 +71,9 @@ Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivat
 
 ### Slide 17 — Challenges, Scope, Research Gaps & Takeaway (`Daniel`, `8:40 – 9:40`, `60 s`)
 > "Our hardest engineering challenge was telling a lying temperature probe apart from true cooling across a 1-hour delay and coupled light-heat dynamics. Honestly scoping what remains: two physical walls stand out—a stuck-open CO₂ valve needs a hardware solenoid, and dust storms past 14 days outlast finite batteries without nuclear baseload. In modeling scope, we treated the cabin as one lumped node with an idealized radiator and deferred sub-hour relays to hardware. Three open research gaps remain: detecting subtle faults below sensor noise, adaptive barriers when thermal parameters shift, and compositional formal proofs across the full biological-thermal loop. Our key takeaway is simple: detecting faults isn't enough—physics models let us act safely, barriers prove invariance, and falsification reveals where software ends. Thank you!"
+
+---
+
+### Backup Slide (Q&A Only) — Live BioSim + OpenMCT Protected Telemetry (Slide 18)
+- **Left (`burnoutprotected.png`):** Protected `burnout` run showing cabin holding `20.9–25.0 °C`, LED grow lamps automatically surging to `~2.24 kW` at night, and the `600 W` heater observability probe checking recovery.
+- **Right (`scenarios.png`):** Simultaneous 3-fault `showcase` run surviving `-400 ppm` CO₂ bias, heater burnout, and a `50%` dust storm solar drop end-to-end on live OpenMCT.

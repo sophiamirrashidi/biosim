@@ -63,16 +63,8 @@
     \end{column}
     \begin{column}{0.52\linewidth}
       \begin{center}
-        \fcolorbox{MutedGray}{LightBg}{%
-          \begin{minipage}[c][0.56\textheight][c]{0.92\linewidth}
-            \centering
-            \color{MutedGray}\small
-            \textbf{[OpenMCT Live Screenshot Slot]}\\[10pt]
-            \footnotesize Unprotected night heater burnout freeze\\
-            (\texttt{burnout --no-failsafe})\\[8pt]
-            \scriptsize Cabin plunges $< 0\,^\circ\text{C}$ without backup control
-          \end{minipage}%
-        }
+        \includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{../screenshots/burnoutfreeze.png}\\[4pt]
+        {\scriptsize\color{MutedGray}\textbf{Live BioSim + OpenMCT (\texttt{burnout --no-failsafe}):} heater drops to $0\text{ W}$, lamps stay flat ($729\text{ W}$), cabin freezes $< 0\,^\circ\text{C}$.}
       \end{center}
     \end{column}
   \end{columns}
@@ -346,6 +338,27 @@
     \vspace{4pt}
     \item \textbf{Takeaway:} \textit{Detecting faults isn't enough—models let us act safely, barrier functions prove invariance, and falsification reveals where software ends.}
   \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% BACKUP SLIDE (Q&A): Protected Live BioSim + OpenMCT Telemetry
+% -----------------------------------------------------------------------------
+\appendix
+\begin{frame}{Backup: Live BioSim + OpenMCT protected telemetry (Q\&A)}
+  \begin{columns}[T]
+    \begin{column}{0.48\linewidth}
+      \centering
+      {\small\bfseries\color{Navy} Heater Burnout Rescue (\texttt{burnout})}\\[4pt]
+      \includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{../screenshots/burnoutprotected.png}\\[3pt]
+      {\scriptsize\color{MutedGray} Cabin holds $20.9\text{--}25.0\,^\circ\text{C}$; LEDs surge to $\sim 2.24\text{ kW}$; $600\text{ W}$ probe verifies recovery.}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \centering
+      {\small\bfseries\color{Navy} Compound 3-Fault Run (\texttt{showcase})}\\[4pt]
+      \includegraphics[width=\linewidth,height=0.64\textheight,keepaspectratio]{../screenshots/scenarios.png}\\[3pt]
+      {\scriptsize\color{MutedGray} Survives $-400\text{ ppm}$ $\text{CO}_2$ bias + heater burnout + $50\%$ storm solar drop simultaneously.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \end{document}
