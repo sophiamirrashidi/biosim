@@ -10,8 +10,8 @@ Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivat
 |---|---|---|---:|
 | 1. Motivation (`~1 min`) | Slides 1–2 | **Sophia** | `0:55` |
 | 2. Problem Definition (`~2 min`) | Slides 3–7 | **Sophia** (`1:40`) + **Ameya** (`0:25`) | `2:05` |
-| 3. Solution & Formal Reasoning (`~3 min`) | Slides 8–12 | **Ameya** (`1:10`) + **Toni/Siddhant** (`0:35`) + **Daniel** (`1:10`) | `2:55` |
-| 4. Results & Findings (`~3 min`) | Slides 13–16 | **Daniel** (`0:40`) + **Ameya** (`0:40`) + **Siddhant/Toni** (`0:45`) + **Daniel** (`0:40`) | `2:45` |
+| 3. Solution & Formal Reasoning (`~3 min`) | Slides 8–12 | **Ameya** (`1:10`) + **Tony/Siddhant** (`0:35`) + **Daniel** (`1:10`) | `2:55` |
+| 4. Results & Findings (`~3 min`) | Slides 13–16 | **Daniel** (`0:40`) + **Ameya** (`0:40`) + **Siddhant/Tony** (`0:45`) + **Daniel** (`0:40`) | `2:45` |
 | 5. Challenges & Conclusion (`~1 min`) | Slide 17 | **Daniel** (or **Sophia**) | `1:00` |
 | **Total** | **17 slides** | **All 5 students** | **`9:40`** |
 
@@ -20,7 +20,7 @@ Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivat
 ## Slide-by-Slide Verbatim Script
 
 ### Slide 1 — Title (`Sophia`, `0:00 – 0:15`, `15 s`)
-> "Hi everyone, we're Sophia, Ameya, Toni, Siddhant, and Daniel. Today we'll show how we used formal methods and runtime assurance to keep an autonomous Mars greenhouse alive when its sensors and hardware fail."
+> "Hi everyone, we're Sophia, Ameya, Tony, Siddhant, and Daniel. Today we'll show how we used formal methods and runtime assurance to keep an autonomous Mars greenhouse alive when its sensors and hardware fail."
 
 ### Slide 2 — Motivation (`Sophia`, `0:15 – 0:55`, `40 s`)
 > "Picture an uncrewed ten-square-meter lettuce greenhouse growing food on Mars before astronauts arrive. Outside, nights plunge to minus 120 degrees Celsius—dropping the cabin four degrees an hour—and dust storms cut sunlight to six percent for weeks. Even at a 1-hour control step, Earth cannot babysit this habitat: light delay alone reaches 44 minutes round-trip, plus communications blackouts. As you can see on the live telemetry here, when a night heater fails without autonomous protection, the crop freezes fast. NASA BioSim simulates the biology, but lacks Mars thermal physics and fault guarantees. So how do we guarantee autonomous survival when sensors and hardware fail?"
@@ -44,10 +44,10 @@ Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivat
 > "Our architecture wraps the 1-hour BioSim and thermal loop with strict truth isolation and three layers of redundancy. First, Layer 1 cross-checks every noisy sensor against physics and mass-balance models. Nominal controllers then propose growth commands, which pass through Layer 2—power budgeting and sanity guards—and Layer 3, our hybrid fail-safe supervisor, before touching any actuator. Every run is verified against STL rules."
 
 ### Slide 9 — Layer 1: Physics Residuals & CUSUM (`Ameya`, `3:35 – 4:10`, `35 s`)
-> "To separate a lying sensor from true cooling, Layer 1 runs exact 1-hour thermal and gas models alongside the plant. As this live drift test shows, normal sensor noise stays inside our deadband, keeping the CUSUM score flat at zero with zero false alarms. When a sensor drifts, CUSUM crosses its threshold in six hours—well inside our 24-hour STL limit—while power checks isolate broken actuators first. Over to Toni and Siddhant."
+> "To separate a lying sensor from true cooling, Layer 1 runs exact 1-hour thermal and gas models alongside the plant. As this live drift test shows, normal sensor noise stays inside our deadband, keeping the CUSUM score flat at zero with zero false alarms. When a sensor drifts, CUSUM crosses its threshold in six hours—well inside our 24-hour STL limit—while power checks isolate broken actuators first. Over to Tony and Siddhant."
 
-### Slide 10 — Coupled Water, Power & Lighting (`Toni` `0:15` + `Siddhant` `0:20`, `4:10 – 4:45`, `35 s`)
-> **[Toni, 15s]:** "Because BioSim hides root-zone water from controllers, we estimate it from humidity and plant CO₂ uptake and hold a five-liter buffer. Sump probes cross-check this model, while our power supervisor reserves battery first for heating, then lighting, then water recycling."
+### Slide 10 — Coupled Water, Power & Lighting (`Tony` `0:15` + `Siddhant` `0:20`, `4:10 – 4:45`, `35 s`)
+> **[Tony, 15s]:** "Because BioSim hides root-zone water from controllers, we estimate it from humidity and plant CO₂ uptake and hold a five-liter buffer. Sump probes cross-check this model, while our power supervisor reserves battery first for heating, then lighting, then water recycling."
 > **[Siddhant, 20s]:** "On lighting, our tests showed early blackouts hurt lettuce yield eight times more than late ones. So our lighting controller dims only when the heater is idle, adapts to crop age and battery hours left, and cross-checks lamp power against light readings. Now Daniel will cover our Layer 3 fail-safe."
 
 ### Slide 11 — Layer 3: Non-Zeno Hybrid Automaton (`Daniel`, `4:45 – 5:20`, `35 s`)
@@ -62,9 +62,9 @@ Designed directly around `CSCI_513_Project_Presentation_Rubric.pdf` (`1m Motivat
 ### Slide 14 — Results: Atmosphere & CO2 Containment (`Ameya`, `6:35 – 7:15`, `40 s`)
 > "Our atmosphere experiments show that sensor fusion cuts temperature error from 6.58 down to 0.11 degrees RMS under severe bias. During CO₂ sensor dropout, the unprotected baseline starves the crop to zero ppm, while our mass-balance hold keeps concentration steady. However, a physically stuck-open valve still pushes past 5000 ppm, proving why hardware needs an independent shutoff valve."
 
-### Slide 15 — Results: Dust Storms & Water Loop (`Siddhant` `0:25` + `Toni` `0:20`, `7:15 – 8:00`, `45 s`)
+### Slide 15 — Results: Dust Storms & Water Loop (`Siddhant` `0:25` + `Tony` `0:20`, `7:15 – 8:00`, `45 s`)
 > **[Siddhant, 25s]:** "Adding passive radiator cooling lifts nominal harvest from 29.7 to 32.6 kilograms. During 14-day dust storms, daytime heat banking and age-aware lighting maintain over 31 kilograms of lettuce with zero heating shortfalls and safe battery reserves. Only a 21-day storm drains the battery to its hardware cutoff."
-> **[Toni, 20s]:** "Our irrigation loop grew 35.5 kilograms of lettuce while recycling 80.4 liters of water. Across seven fault tests, the estimator and sump cross-check caught every fault with zero false alarms and 0.089-liter accuracy."
+> **[Tony, 20s]:** "Our irrigation loop grew 35.5 kilograms of lettuce while recycling 80.4 liters of water. Across seven fault tests, the estimator and sump cross-check caught every fault with zero false alarms and 0.089-liter accuracy."
 
 ### Slide 16 — Results: STL Falsification (`Daniel`, `8:00 – 8:40`, `40 s`)
 > "Finally, we threw an automated STL falsifier across random and adversarial fault schedules to break our controller. Without the fail-safe, falsification finds dozens of crashes; with it active, violations drop to zero across all 293 offline and 4 live tests, keeping at least a plus 4.02-degree live margin. Falsification also directly uncovered our hardware valve boundary and a 95-percent heater degradation rule."
