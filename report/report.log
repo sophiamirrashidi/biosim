@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.9)  8 DEC 2026 22:14
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.9)  8 DEC 2026 22:25
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -403,57 +403,91 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
-al/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
-Overfull \hbox (35.92903pt too wide) in paragraph at lines 129--129
-[]\T1/cmr/m/n/10.95 Model-based resid-u-als and two-sided CUSUM as used by the 
-mon-i-tor. Source: \T1/cmtt/m/n/10.95 estimators/thermal.py\T1/cmr/m/n/10.95 . 
-
+al/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}] [2] [3]
+Overfull \hbox (51.51201pt too wide) in paragraph at lines 189--189
+[]\T1/cmr/m/n/10.95 Radiator cool-ing above 23.5$[]$C; storm mode raises cool-i
+ng set-point to 29$[]$C. Source: \T1/cmtt/m/n/10.95 controllers/hvac.py\T1/cmr/
+m/n/10.95 . 
  []
 
-[2]
-Overfull \hbox (33.77647pt too wide) in paragraph at lines 157--157
-\T1/cmr/m/n/10.95 through fail-safe over-rides); storm mode raises the cool-ing
- set-point to 29$[]$C. Source: \T1/cmtt/m/n/10.95 controllers/hvac.py\T1/cmr/m/
-n/10.95 . 
+
+Overfull \hbox (13.12854pt too wide) in paragraph at lines 196--197
+\T1/cmr/m/n/10.95 BioSim's re-ported \T1/cmtt/m/n/10.95 co2.injected_mol \T1/cm
+r/m/n/10.95 and \T1/cmtt/m/n/10.95 crop.s0.co2_inhaled_mol \T1/cmr/m/n/10.95 fl
+ows (rescaled by $\OT1/cmr/m/n/10.95 (\OML/cmm/m/it/10.95 P=P[]\OT1/cmr/m/n/10.
+95 )(\OML/cmm/m/it/10.95 T[]=T\OT1/cmr/m/n/10.95 )$
  []
 
-[3]
+[4]
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 181.
- [4{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.en
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 218.
+ [5{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.en
 c}]
-Overfull \hbox (26.83713pt too wide) in paragraph at lines 234--234
+Overfull \hbox (26.83713pt too wide) in paragraph at lines 271--271
 []\T1/cmr/m/n/10.95 Sensor and es-ti-ma-tor cross-check; fall-back when the sen
 -sor is flagged. Source: \T1/cmtt/m/n/10.95 sensors/root_zone.py\T1/cmr/m/n/10.
 95 ,
  []
 
-[5]
-Overfull \hbox (19.65836pt too wide) in paragraph at lines 259--262
+[6]
+Overfull \hbox (19.65836pt too wide) in paragraph at lines 296--299
 []\T1/cmr/m/n/10.95 To co-or-di-nate com-pet-ing elec-tri-cal de-mands, we im-p
 le-mented a cen-tral-ized \T1/cmtt/m/n/10.95 PowerBudgetSupervisor\T1/cmr/m/n/1
 0.95 .
  []
 
-[6]
-
-LaTeX Warning: Reference `app:safety_requirements' on page 7 undefined on input
- line 422.
-
 [7]
-Overfull \hbox (3.22559pt too wide) in paragraph at lines 432--432
+<../mars_simulation/figures/fig6_temperature_yield_sweep.png, id=231, 2409.0pt 
+x 1355.0625pt>
+File: ../mars_simulation/figures/fig6_temperature_yield_sweep.png Graphic file 
+(type png)
+<use ../mars_simulation/figures/fig6_temperature_yield_sweep.png>
+Package pdftex.def Info: ../mars_simulation/figures/fig6_temperature_yield_swee
+p.png  used on input line 348.
+(pdftex.def)             Requested size: 432.17375pt x 243.09435pt.
+ [8] [9 <../mars_simulation/figures/fig6_temperature_yield_sweep.png>]
+
+LaTeX Warning: Reference `app:safety_requirements' on page 10 undefined on inpu
+t line 468.
+
+
+Overfull \hbox (3.22559pt too wide) in paragraph at lines 478--478
 \T1/cmr/m/n/10.95 ca-tion finds vi-o-la-tions but does not prove their ab-sence
 . Source: \T1/cmtt/m/n/10.95 scripts/sensor_safety_check.py\T1/cmr/m/n/10.95 . 
 
  []
 
-[8] [9] [10] [11]
-Underfull \hbox (badness 1394) in paragraph at lines 668--669
+[10]
+Overfull \hbox (19.55214pt too wide) in paragraph at lines 494--495
+[]\T1/cmtt/m/n/10.95 SimulationController.java\T1/cmr/m/n/10.95 : added the HTT
+P REST end-point \T1/cmtt/m/n/10.95 POST /api/simulation/{simID}
+ []
+
+[11] [12]
+<../mars_simulation/figures/fig2_sensor_fusion_rejection.png, id=281, 2409.0pt 
+x 1355.0625pt>
+File: ../mars_simulation/figures/fig2_sensor_fusion_rejection.png Graphic file 
+(type png)
+<use ../mars_simulation/figures/fig2_sensor_fusion_rejection.png>
+Package pdftex.def Info: ../mars_simulation/figures/fig2_sensor_fusion_rejectio
+n.png  used on input line 601.
+(pdftex.def)             Requested size: 432.17375pt x 243.09435pt.
+<../mars_simulation/figures/fig8_cusum_drift_and_bias.png, id=282, 2409.0pt x 1
+355.0625pt>
+File: ../mars_simulation/figures/fig8_cusum_drift_and_bias.png Graphic file (ty
+pe png)
+<use ../mars_simulation/figures/fig8_cusum_drift_and_bias.png>
+Package pdftex.def Info: ../mars_simulation/figures/fig8_cusum_drift_and_bias.p
+ng  used on input line 608.
+(pdftex.def)             Requested size: 432.17375pt x 243.09435pt.
+ [13 <../mars_simulation/figures/fig2_sensor_fusion_rejection.png>]
+[14 <../mars_simulation/figures/fig8_cusum_drift_and_bias.png>] [15] [16]
+Underfull \hbox (badness 1394) in paragraph at lines 766--767
 []\T1/cmr/m/n/10.95 Apogee In-stru-ments, ``SQ-500 Full-Spectrum Quan-tum Sen-s
 or: Spec-i-fi-ca-tions,'' prod-uct
  []
 
-[12] (./report.aux)
+[17] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -466,40 +500,45 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: ADFE1FE1243AE84FDA7CD7CE12F39B31;5452.
  ) 
 Here is how much of TeX's memory you used:
- 10611 strings out of 467525
- 158711 string characters out of 5418983
- 582110 words of memory out of 5000000
- 39284 multiletter control sequences out of 15000+600000
- 647598 words of font info for 93 fonts, out of 8000000 for 9000
+ 10680 strings out of 467525
+ 160630 string characters out of 5418983
+ 583991 words of memory out of 5000000
+ 39321 multiletter control sequences out of 15000+600000
+ 650982 words of font info for 102 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,11n,79p,847b,559s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,12n,79p,1772b,559s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><
 /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></u
-sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr
-/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/lo
-cal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local
-/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/te
-xlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/tex
-live/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texli
-ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive
-/2026/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/tex
-live/2026/texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texli
-ve/2026/texmf-dist/fonts/type1/public/cm-super/sfbx1095.pfb></usr/local/texlive
-/2026/texmf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></usr/local/texlive/2
-026/texmf-dist/fonts/type1/public/cm-super/sfbx1440.pfb></usr/local/texlive/202
-6/texmf-dist/fonts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2026/
-texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb></usr/local/texlive/2026/te
-xmf-dist/fonts/type1/public/cm-super/sfrm1200.pfb></usr/local/texlive/2026/texm
-f-dist/fonts/type1/public/cm-super/sfrm1728.pfb></usr/local/texlive/2026/texmf-
-dist/fonts/type1/public/cm-super/sfti1095.pfb></usr/local/texlive/2026/texmf-di
-st/fonts/type1/public/cm-super/sftt1000.pfb></usr/local/texlive/2026/texmf-dist
-/fonts/type1/public/cm-super/sftt1095.pfb>
-Output written on report.pdf (12 pages, 415239 bytes).
+sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr
+/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/l
+ocal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/loca
+l/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/local/t
+exlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texl
+ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texlive
+/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/
+2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/20
+26/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2026
+/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2026/tex
+mf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2026
+/texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/public/cm-super/sfbx1095.pfb></usr/local/texlive/2026/tex
+mf-dist/fonts/type1/public/cm-super/sfbx1200.pfb></usr/local/texlive/2026/texmf
+-dist/fonts/type1/public/cm-super/sfbx1440.pfb></usr/local/texlive/2026/texmf-d
+ist/fonts/type1/public/cm-super/sfrm0900.pfb></usr/local/texlive/2026/texmf-dis
+t/fonts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2026/texmf-dist/
+fonts/type1/public/cm-super/sfrm1095.pfb></usr/local/texlive/2026/texmf-dist/fo
+nts/type1/public/cm-super/sfrm1200.pfb></usr/local/texlive/2026/texmf-dist/font
+s/type1/public/cm-super/sfrm1728.pfb></usr/local/texlive/2026/texmf-dist/fonts/
+type1/public/cm-super/sfti1095.pfb></usr/local/texlive/2026/texmf-dist/fonts/ty
+pe1/public/cm-super/sftt1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/type
+1/public/cm-super/sftt1095.pfb>
+Output written on report.pdf (17 pages, 1060134 bytes).
 PDF statistics:
- 398 PDF objects out of 1000 (max. 8388607)
- 333 compressed objects within 4 object streams
- 103 named destinations out of 1000 (max. 500000)
- 249 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 484 PDF objects out of 1000 (max. 8388607)
+ 398 compressed objects within 4 object streams
+ 128 named destinations out of 1000 (max. 500000)
+ 264 words of extra memory for PDF output out of 10000 (max. 10000000)
 

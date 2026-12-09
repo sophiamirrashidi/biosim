@@ -62,13 +62,34 @@ growth-band and yield goals). Source: slide 3, \texttt{sensor\_safety\_requireme
 \note{BioSim modules and the state/command keys used in the report (\texttt{interface/schema.py}).}
 
 \paragraph{Lumped thermal model.}
-\owner{Ameya}
-\note{$C\,\dot T = 0.9 P_{\mathrm{lamp}} + P_{\mathrm{heater}} - (UA + u\,UA_{\mathrm{rad}})(T - T_{\mathrm{ext}})$, parameters, exterior
-temperature model. Source: \texttt{thermal/model.py}, \texttt{csci513\_cps\_context.md}.}
+To model Martian heat-loss dynamics missing from baseline BioSim, the cabin is modeled as a lumped thermal capacitance $C_{\mathrm{th}} = 1{,}771{,}225\,\mathrm{J\,K^{-1}}$ with hull conductance $UA = 14.0\,\mathrm{W\,K^{-1}}$ ($\tau_{\mathrm{th}} = C_{\mathrm{th}}/UA \approx 35.1\,\mathrm{h}$). Accounting for $90\%$ thermal conversion of LED grow-lamp power ($\eta_{\mathrm{heat}} = 0.90$), unity resistive efficiency on the primary heater, biogenic heat $Q_{\mathrm{bio}}$, and controllable louver cooling ($u \in [0,1]$, peak conductance $UA_{\mathrm{rad}} = 200.0\,\mathrm{W\,K^{-1}}$ active only when $T > T_{\mathrm{ext}}$), the cabin temperature $T$ evolves according to
+\begin{equation}
+    C_{\mathrm{th}}\,\frac{\mathrm{d}T}{\mathrm{d}t}
+    = 0.90\,P_{\mathrm{lamp}} + P_{\mathrm{heater}} + Q_{\mathrm{bio}}
+      - \bigl(UA + u\,UA_{\mathrm{rad}}\,\mathbf{1}_{T > T_{\mathrm{ext}}}\bigr)\bigl(T - T_{\mathrm{ext}}(t)\bigr).
+\end{equation}
+The exterior Martian surface temperature follows a $24.65\,\mathrm{h}$ diurnal cosine cycle,
+\begin{equation}
+    T_{\mathrm{ext}}(t) = -50.15 + 70.0\cos\!\left(\frac{2\pi}{24.65}\,(t - 14.0)\right)\!^\circ\mathrm{C},
+\end{equation}
+ranging from $-120.15\,^\circ\mathrm{C}$ at night to $+19.85\,^\circ\mathrm{C}$ at mid-afternoon. Across each hourly BioSim tick ($\Delta t = 3600\,\mathrm{s}$) under zero-order-hold inputs, the ODE is integrated analytically via
+\begin{equation}
+    T_{k+1} = T_{\mathrm{eq},k} + (T_k - T_{\mathrm{eq},k})\exp\!\left(-\frac{UA_{\mathrm{eff},k}}{C_{\mathrm{th}}}\,\Delta t\right),
+    \qquad T_{\mathrm{eq},k} = T_{\mathrm{ext},k} + \frac{Q_{\mathrm{in},k}}{UA_{\mathrm{eff},k}},
+\end{equation}
+avoiding step-size instability. This formulation assumes known, spatially uniform $(C_{\mathrm{th}}, UA)$ and an idealized fault-free radiator without electrical draw.
 
 \paragraph{Signal Temporal Logic and robustness.}
-\owner{Ameya}
-\note{Syntax and quantitative semantics used in the report; what robustness $\rho$ means.}
+Safety, liveness, and performance properties are formalized over discrete hourly traces $x = x_0, x_1, \dots, x_H$ in a finite-horizon Signal Temporal Logic (STL) fragment built from inequality predicates $f(x_t) \geq 0$, Boolean connectives ($\neg, \wedge, \vee, \rightarrow$), globally ($\mathbf{G}_{[a,b]}$), finally ($\mathbf{F}_{[a,b]}$), and until ($\mathbf{U}_{[a,b]}$). Instead of a purely Boolean pass/fail check, each formula is evaluated via quantitative robustness semantics $\rho(\varphi, x, t) \in \mathbb{R} \cup \{\pm\infty\}$:
+\begin{align}
+    \rho(f(x) \geq 0,\, x, t) &= f(x_t), \\
+    \rho(\neg\varphi,\, x, t) &= -\rho(\varphi, x, t), \\
+    \rho(\varphi \wedge \psi,\, x, t) &= \min\!\bigl(\rho(\varphi, x, t),\, \rho(\psi, x, t)\bigr), \\
+    \rho(\mathbf{G}_{[a,b]}\varphi,\, x, t) &= \min_{t' \in [t+a,\, t+b]}\rho(\varphi, x, t'),
+    \qquad
+    \rho(\mathbf{F}_{[a,b]}\varphi,\, x, t) = \max_{t' \in [t+a,\, t+b]}\rho(\varphi, x, t').
+\end{align}
+A trace satisfies $\varphi$ at $t=0$ iff $\rho(\varphi, x, 0) > 0$, while $|\rho|$ quantifies the signed safety margin to violation; missing or \texttt{NaN} samples map to $-\infty$ as a fail-safe default (\texttt{safety/stl.py}), while truncated end-of-trace windows evaluate empty $\mathbf{G}$ as $+\infty$ and empty $\mathbf{F}$ as $-\infty$. Quantitative robustness enables optimization-based falsification to hill-climb toward $\rho < 0$ counterexamples rather than relying on blind pass/fail sampling.
 
 \paragraph{Control barrier functions and hybrid automata.}
 \mbox{}\\
@@ -125,8 +146,12 @@ the heating action required to preserve the modeled thermal
 safety boundary.
 
 \paragraph{Residual-based fault detection.}
-\owner{Ameya}
-\note{Model-based residuals and two-sided CUSUM as used by the monitor. Source: \texttt{estimators/thermal.py}.}
+Analytical redundancy separates true environmental cooling from sensor corruption by comparing each observation $y_k$ against a lagged physical or mass-balance model prediction $\hat{y}_k$ through the innovation residual $r_k = y_k - \hat{y}_k$. After rule-based checks flag missing samples (\texttt{dropout}) and repeated frozen outputs (\texttt{stuck}), sustained offsets and slow drifts are detected with a two-sided cumulative sum (CUSUM) detector~\cite{page1954},
+\begin{equation}
+    g_k^{+} = \max\bigl(0,\; g_{k-1}^{+} + r_k - \kappa\bigr), \qquad
+    g_k^{-} = \max\bigl(0,\; g_{k-1}^{-} - r_k - \kappa\bigr),
+\end{equation}
+raising a directional alarm whenever $\max(g_k^{+}, g_k^{-}) > h$. The reference slack $\kappa = \delta_{\mathrm{shift}}/2$ bounds steady-state noise below half the smallest target shift, while $h = m\,s$ scales with the nominal residual spread $s = \sqrt{\sigma_s^2 + \sigma_m^2}$. Alarms remain latched until $|r_k| < 2s$ persists for $c_{\mathrm{calm}}$ calm ticks. When both sources are healthy, inverse-variance weighting yields the minimum-variance fused estimate $\tilde{x}_k = w y_k + (1 - w)\hat{x}_k$ ($w = \sigma_m^2/(\sigma_s^2 + \sigma_m^2)$); when the sensor is flagged, downstream controllers fall back directly to $\hat{x}_k$. This establishes bounded-delay detection only for shifts exceeding $\kappa$ under healthy measured actuator telemetry; sub-$\kappa$ drifts below the noise floor and simultaneous physical-model/sensor faults remain outside the detector's disambiguation guarantee, and detection latencies are validated empirically rather than derived as closed-form average run-length bounds.
 
 \subsection{Prior Approaches}
 \owner{Sophia}
@@ -152,14 +177,26 @@ Mark where each formal technique sits.}
 \section{Methods / Algorithms}
 
 \subsection{Thermal Control: Heater, Radiator, and Storm Mode}
-\owner{Ameya (thermal model, HVAC); Sophia (radiator and storm mode)}
-\note{Feedforward + PI heating at 22\,$^\circ$C; radiator cooling above 23.5\,$^\circ$C (no integral, and why: windup through
-fail-safe overrides); storm mode raises the cooling setpoint to 29\,$^\circ$C. Source: \texttt{controllers/hvac.py}.}
+\paragraph{Nominal heating control (Ameya).}
+Cabin temperature control (\texttt{HVACTemperatureController} in \texttt{controllers/hvac.py}) targets the metabolic optimum $T_{\mathrm{sp}} = 22.0\,^\circ\mathrm{C}$ using a physics feedforward term paired with a discrete PI feedback loop over the fused temperature estimate $\tilde{T}_k$ (falling back to sensed \texttt{gh.temp\_C} when no monitor is attached):
+\begin{equation}
+    Q_{\mathrm{ff},k} = UA\bigl(T_{\mathrm{sp}} - T_{\mathrm{ext},k}\bigr) - 0.90\,P_{\mathrm{lamp},k}, \qquad
+    P_{\mathrm{des},k} = Q_{\mathrm{ff},k} + K_p\,e_k + K_i\,I_k,
+\end{equation}
+where $e_k = T_{\mathrm{sp}} - \tilde{T}_k$, $K_p = 300\,\mathrm{W\,K^{-1}}$, $K_i = 10\,\mathrm{W\,K^{-1}}$, and $P_{\mathrm{heater},k} = \mathrm{clip}_{[0,\,5000]}(P_{\mathrm{des},k})$. Because diurnal ambient swings would otherwise force a pure PI controller to carry $\sim 1\,\mathrm{kW}$ on its integrator across sol transitions, cancelling hull losses and measured LED waste heat (\texttt{power.crop\_draw}) in feedforward keeps steady-state error small. Conditional anti-windup updates the integral state $I_k \leftarrow I_{k-1} + e_k$ only while $0 < P_{\mathrm{des},k} < 5000\,\mathrm{W}$ and suppresses heating whenever stored battery energy falls below a $5\,\mathrm{kWh}$ reserve. For cooling above a separate radiator setpoint, louver command \texttt{cmd.radiator\_frac} uses surplus feedforward plus proportional action without integral state so fail-safe overrides cannot wind up an internal cooling integrator and slam louvers open on return to nominal mode.
+
+\owner{Sophia (radiator and storm mode)}
+\note{Radiator cooling above 23.5\,$^\circ$C; storm mode raises cooling setpoint to 29\,$^\circ$C. Source: \texttt{controllers/hvac.py}.}
 
 \subsection{Atmosphere and Temperature Fault Detection}
-\owner{Ameya (sensor fault models, monitor); Daniel (O$_2$, pressure, heater degradation); Sophia (truth handling, monitor in the loop)}
-\note{Sensor layer (lag, noise, drift, bias, stuck, dropout), model-based residuals, fused estimates, actuator fault flags.
-Source: \texttt{sensors/atmosphere.py}, \texttt{estimators/thermal.py}.}
+\paragraph{Atmosphere sensor physics and fault channels (Ameya).}
+To ensure controllers never read oracle state, \texttt{AtmosphereSensorLayer} (\texttt{sensors/atmosphere.py}) corrupts ground truth along four observable channels---\texttt{gh.temp\_C} ($\sigma = 0.15\,^\circ\mathrm{C}$), \texttt{gh.co2\_ppm} ($\sigma = 5.0\,\mathrm{ppm}$), \texttt{gh.o2\_frac} ($\sigma = 5\times 10^{-4}$), and \texttt{gh.pressure\_kPa} ($\sigma = 0.1\,\mathrm{kPa}$)---while preserving truth logs exclusively for STL evaluation. Physical imperfections act before fault injection: cabin temperature passes through a first-order probe lag ($\tau = 0.5\,\mathrm{h}$, $\alpha = 1 - e^{-1/\tau}$), and the NDIR CO$_2$ measurement exhibits a $+5.0\,\mathrm{ppm\,K^{-1}}$ cross-sensitivity away from its $22\,^\circ\mathrm{C}$ calibration point. Downstream, scheduled faults inject extra Gaussian noise, constant bias, linear drift, stuck hold, or dropout ($\bot$) without modifying ground truth.
+
+\paragraph{Thermal and CO$_2$ residual monitoring (Ameya).}
+Inside \texttt{AtmosphereTemperatureMonitor} (\texttt{estimators/thermal.py}), \texttt{ThermalEstimator} propagates the analytical ODE alongside the lagged probe trajectory while \texttt{AtmosphereGasEstimator} integrates the $2050\,\mathrm{mol}$ cabin CO$_2$ balance using BioSim's reported \texttt{co2.injected\_mol} and \texttt{crop.s0.co2\_inhaled\_mol} flows (rescaled by $(P/P_0)(T_0/T)$ from ideal-gas $PV=nRT$). Whenever measured \texttt{power.heater\_draw} and \texttt{power.crop\_draw} are available, the monitor replays the exact last thermal interval before scoring sensor residuals, keeping the thermal model unbiased even during heater burnout or partial lamp loss. Two-sided CUSUM checks run with nominal spreads $s_T = \sqrt{0.15^2 + 0.25^2} \approx 0.292\,^\circ\mathrm{C}$ ($\kappa_T = 0.5\,^\circ\mathrm{C}$, $h_T = 4.5\,s_T$ default / $4.0\,s_T$ in falsification) and $s_{\mathrm{CO2}} = \sqrt{5^2 + 25^2} \approx 25.5\,\mathrm{ppm}$ ($\kappa_{\mathrm{CO2}} = 20\,\mathrm{ppm}$, $h_{\mathrm{CO2}} = 4.5\,s_{\mathrm{CO2}}$), clearing after $8$ calm ticks ($|r_k| < 2s$). Healthy signals are fused using inverse-variance weights $w_T \approx 0.735$ and $w_{\mathrm{CO2}} \approx 0.962$, switching cleanly to pure model state upon sensor faults.
+
+\owner{Daniel (O$_2$, pressure, heater degradation); Sophia (truth handling, monitor in the loop)}
+\note{O$_2$ and pressure slow-channel tracking, heater degradation ratio, and monitor-in-the-loop hook. Source: \texttt{sensors/atmosphere.py}, \texttt{estimators/thermal.py}.}
 
 \subsection{Water: Reservoir Estimation and Irrigation}
 \owner{Sophia}
@@ -301,9 +338,18 @@ under arbitrary energy shortages.
 \note{Priority order (heater, lamps, recycler) and the 5\,kWh reserve. Source: \texttt{supervisors/power.py}.}
 
 \subsection{Safety Requirements in STL}
-\owner{Ameya (specifications); Daniel (executable requirements SSR-01 to SSR-30, hazard analysis)}
-\note{Hazards $\to$ requirements; requirement classes (hard safety, liveness, security, soft); why temporal logic is
-needed (deadlines such as ``above 15\,$^\circ$C within 2\,h''). Source: \texttt{safety/requirements.py}.}
+\owner{Daniel (executable requirements SSR-01 to SSR-30, hazard analysis)}
+\note{Remaining notes: link Appendix SSR-01..30 once added.}
+\paragraph{Physical specification boundaries and noise preconditions (Ameya).}
+Every formal threshold in \texttt{safety/requirements.py} ties directly to physical habitat limits rather than arbitrary bounds. Because our BioSim thermal-efficiency coupling ($\eta_T$, Section~\ref{sec:implementation}) drives carbon gain to zero at $0\,^\circ\mathrm{C}$ and $35\,^\circ\mathrm{C}$, hard thermal survival requirement SSR-01 enforces $7 \leq T \leq 32\,^\circ\mathrm{C}$ globally (giving a $7\,^\circ\mathrm{C}$ frost buffer and $3\,^\circ\mathrm{C}$ heat margin), while soft performance requirement SSR-30 targets $18\text{--}25\,^\circ\mathrm{C}$, where Figure~\ref{fig:temp_yield_sweep} shows harvest stays within $93.6\%$ of the $32.8\,\mathrm{kg}$ peak. Hard environmental bounds further cap CO$_2 \leq 5000\,\mathrm{ppm}$ (SSR-02), confine O$_2$ to $19.5\text{--}23.5\%$ (SSR-03), maintain total pressure $P \geq 65\,\mathrm{kPa}$ (SSR-03), protect a $10\,\mathrm{kWh}$ battery night-heating reserve ($\sim 5\,\mathrm{h}$ of buffer, SSR-04), and require $\geq 2\,\mathrm{L}$ root-zone water after the initial $24\,\mathrm{h}$ priming window (SSR-05). Bounded-liveness specifications require emergency heater recovery above $15\,^\circ\mathrm{C}$ within $2\,\mathrm{h}$ sustained for $6\,\mathrm{h}$ (SSR-23) despite the $1\,\mathrm{h}$ REST delay. Finally, sensor-detection requirements SSR-10 to SSR-14 include explicit minimum fault preconditions (\texttt{DETECT\_MIN}, e.g.\ $\geq 2.0\,^\circ\mathrm{C}$ bias or $\geq 0.1\,^\circ\mathrm{C/h}$ drift on temperature; $\geq 150\,\mathrm{ppm}$ bias or $\geq 5\,\mathrm{ppm/h}$ drift on CO$_2$) so monitors are not required to alarm on sub-noise shifts inside Gaussian jitter, whose small impact remains bounded by the system-level invariants SSR-01 to SSR-05.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../mars_simulation/figures/fig6_temperature_yield_sweep.png}
+    \caption{Biological basis of temperature requirements SSR-01 ($7\text{--}32\,^\circ\mathrm{C}$) and SSR-30 ($18\text{--}25\,^\circ\mathrm{C}$) over one 28-day live BioSim cycle with coupled thermal efficiency $\eta_T(T)$ in \texttt{Plant.java}.}
+    \label{fig:temp_yield_sweep}
+\end{figure}
+
 \mbox{}\\
 \hspace*{\parindent}We developed executable safety requirements
 to define acceptable greenhouse behavior under sensor faults,
@@ -438,13 +484,25 @@ barrier-function fail-safe, and STL falsification; thermal model and cooling add
 
 %=====================================================================
 \section{Implementation}
+\label{sec:implementation}
 
 \subsection{Software Framework}
-\owner{Sophia; Ameya (BioSim Java temperature patches)}
-\note{BioSim (Java 21, REST), Python interface and \texttt{run()} loop, Docker, OpenMCT, tick logging, test suite.}
+\paragraph{BioSim Java thermal-biological patches (Ameya).}
+Baseline NASA BioSim 2.0.0 runs with a fixed cabin temperature ($23\,^\circ\mathrm{C}$ constant in \texttt{SimEnvironment.java}) and no crop temperature response. To couple our continuous Martian thermal model directly into BioSim biology inside the \texttt{biosim-server} Java 21 runtime, we modified three Java files:
+\begin{itemize}
+    \item \texttt{SimEnvironment.java}: replaced the constant temperature field with a mutable temperature initialized to $22.0\,^\circ\mathrm{C}$, reset on restart, and exposed \texttt{setTemperature(float)}.
+    \item \texttt{SimulationController.java}: added the HTTP REST endpoint \texttt{POST} \texttt{/api/simulation/\{simID\}} \texttt{/modules/\{moduleName\}/temperature} so the Python \texttt{HybridPlant} loop synchronizes cabin temperature before each hourly step.
+    \item \texttt{Plant.java}: added \texttt{getEnvironmentTemperature()} and a thermal-efficiency factor $\eta_T(T) \in [0, 1]$ via \texttt{calculateThermalEfficiency}, modeled as a smooth sine bell peaking at $1.0$ at $22\,^\circ\mathrm{C}$ and decaying to $0.0$ at $0\,^\circ\mathrm{C}$ and $35\,^\circ\mathrm{C}$, scaling \texttt{dailyCarbonGain} and vapor-pressure lookups to read live cabin temperature.
+\end{itemize}
+
+\owner{Sophia (Python interface, REST loop, Docker, OpenMCT, tick logging, test suite)}
+\note{BioSim REST client, Python \texttt{run()} loop, Docker deployment, OpenMCT dashboard, tick logging, and pytest suite.}
 
 \subsection{Integration Details}
-\owner{Sophia (coordinates); each owner adds one challenge from their part}
+\paragraph{Thermal-monitor synchronization across radiator cooling and burner faults (Ameya).}
+Two subtle bugs surfaced during closed-loop thermal integration. First, adding the $u\,UA_{\mathrm{rad}}$ radiator louvers broke temperature residual accuracy whenever the HVAC vented daytime heat until \texttt{ThermalEstimator} shared \texttt{effective\_ua()} with \texttt{GreenhouseThermalModel}, preventing cooling steps from triggering false cold-bias sensor alarms. Second, if a heater burnout occurred alongside or right before a temperature sensor fault, resetting \texttt{ThermalEstimator} from the raw temperature sensor blinded the CUSUM residual check during emergency mode; caching the prior thermal snapshot and re-integrating the completed hour using measured \texttt{power.heater\_draw} and \texttt{power.crop\_draw} keeps the internal temperature reference exact even across uncommanded actuator shutdowns.
+
+\owner{Sophia (coordinates); remaining owners (one integration challenge from their part)}
 
 
 \paragraph{Resource-management integration.}
@@ -512,8 +570,45 @@ scheduled fault timing without altering ground truth.
 
 \note{Reservoir chart (slide 7); root-zone detection table (slide 8).}
 \paragraph{Atmosphere fault detection.}
-\owner{Ameya}
-\note{Detection-delay table (slide 10); fused vs.\ sensed error.}
+We evaluated \texttt{AtmosphereTemperatureMonitor} inside the closed \texttt{run()} loop (with HVAC feedforward+PI control on \texttt{fused\_temp\_C}, CO$_2$ proportional hold near $1200\,\mathrm{ppm}$, and \texttt{AtmosphereSensorLayer} / \texttt{AtmosphereActuatorLayer}) across a nominal baseline and seven fault scenarios spanning ticks $30\text{--}59$ of 100-hour runs. Table~\ref{tab:atmo_detection} reports the deterministic \texttt{FakePlant} benchmark (\texttt{atmosphere\_fault\_check.py --fake}): all $8/8$ scenarios pass with zero false alarms before fault onset or after alarm clearing, keeping true cabin temperature inside the $7\text{--}32\,^\circ\mathrm{C}$ survival envelope and cutting temperature error from up to $6.58\,^\circ\mathrm{C}$ raw sensed RMS down to $0.11\text{--}0.17\,^\circ\mathrm{C}$ fused RMS.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Atmosphere fault detection and state-fusion RMS accuracy (\texttt{atmosphere\_fault\_check.py --fake}, 100 ticks, faults at ticks $30\text{--}59$).}
+    \label{tab:atmo_detection}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrrrrrr@{}}
+        \toprule
+        Scenario & Catch (h) & Pre-FA & Clear (h) & Post-FA & Sensed ($^\circ$C) & Fused ($^\circ$C) & True Range ($^\circ$C) \\
+        \midrule
+        Nominal & --- & 0 & --- & 0 & $0.18$ & $0.13$ & $21.1\text{--}24.8$ \\
+        Temp dropout & 0 & 0 & 0 & 0 & $0.17$ & $0.11$ & $21.2\text{--}24.7$ \\
+        Temp stuck & 1 & 0 & 0 & 0 & $0.51$ & $0.11$ & $21.2\text{--}24.7$ \\
+        Temp bias $+3.5\,^\circ\mathrm{C}$ & 0 & 0 & 8 & 0 & $1.92$ & $0.11$ & $21.1\text{--}24.7$ \\
+        Temp bias $-12\,^\circ\mathrm{C}$ & 0 & 0 & 8 & 0 & $6.58$ & $0.11$ & $21.1\text{--}24.7$ \\
+        Temp drift $+0.15\,^\circ\mathrm{C/h}$ & 6 & 0 & 8 & 0 & $1.47$ & $0.17$ & $21.1\text{--}24.7$ \\
+        Heater burnout & 1 & 0 & 1 & 0 & $0.19$ & $0.14$ & $20.9\text{--}27.1$ \\
+        CO$_2$ bias $+150\,\mathrm{ppm}$ & 0 & 0 & 8 & 0 & $0.18$ & $0.13$ & $21.1\text{--}24.8$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+To validate live container coupling, Figures~\ref{fig:temp_bias_rejection} and~\ref{fig:cusum_drift} trace two stress cases on live Docker BioSim (\texttt{biosim-server}). Under a $-12\,^\circ\mathrm{C}$ step bias (Figure~\ref{fig:temp_bias_rejection}), an unshielded HVAC controller tracking the corrupted $\sim 10\,^\circ\mathrm{C}$ probe would overheat the cabin to $\sim 34\,^\circ\mathrm{C}$; instead, the monitor flags the bias at tick 30 ($0\,\mathrm{h}$ delay) and keeps the fused estimate at $0.11\,^\circ\mathrm{C}$ RMS (vs.\ $6.58\,^\circ\mathrm{C}$ sensed RMS) while true cabin temperature stays in $21.1\text{--}24.7\,^\circ\mathrm{C}$. Under a ramp drift of $+0.15\,^\circ\mathrm{C/h}$ (Figure~\ref{fig:cusum_drift}), healthy noise remains inside the $\pm \kappa = \pm 0.5\,^\circ\mathrm{C}$ deadband with $g_k^{+} = 0$, preventing false alarms, and once drift begins at tick 30, CUSUM integrates past $h = 1.17\,^\circ\mathrm{C}$ at tick 36 ($6\,\mathrm{h}$, well inside SSR-10's $24\,\mathrm{h}$ deadline), clearing cleanly $8\,\mathrm{h}$ after fault end with $0.17\,^\circ\mathrm{C}$ fused RMS.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../mars_simulation/figures/fig2_sensor_fusion_rejection.png}
+    \caption{Live BioSim $-12\,^\circ\mathrm{C}$ temperature sensor bias rejection: detected in $0\,\mathrm{h}$ via residual CUSUM and replaced by \texttt{ThermalEstimator}, holding $0.11\,^\circ\mathrm{C}$ RMS and unperturbed heater commands.}
+    \label{fig:temp_bias_rejection}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\linewidth]{../mars_simulation/figures/fig8_cusum_drift_and_bias.png}
+    \caption{Live BioSim two-sided CUSUM response to a $+0.15\,^\circ\mathrm{C/h}$ linear temperature drift (ticks $30\text{--}59$): zero growth during healthy noise inside $\pm\kappa$, $6\,\mathrm{h}$ detection vs.\ $24\,\mathrm{h}$ SSR-10 budget, and $8$-tick calm clearance.}
+    \label{fig:cusum_drift}
+\end{figure}
 \paragraph{Light response.}
 
 \label{sec:light_results}
@@ -612,6 +707,9 @@ Source: \texttt{safety/README.md}.}
 
 \subsection{Analysis and Discussion}
 \owner{Each owner discusses their own results; Sophia ties them together}
+
+\paragraph{Atmosphere fault isolation and thermal coupling (Ameya).}
+The atmosphere experiments confirm two complementary properties of model-based monitoring across a $1\,\mathrm{h}$ delayed loop. First, analytical redundancy rejects large and stealthy temperature faults quickly without sacrificing steady-state accuracy: catching a $-12\,^\circ\mathrm{C}$ bias instantaneously ($0\,\mathrm{h}$) avoids runaway overheating, while two-sided CUSUM detects a $+0.15\,^\circ\mathrm{C/h}$ ramp in $6\,\mathrm{h}$ ($4\times$ faster than SSR-10's $24\,\mathrm{h}$ limit) with zero healthy false alarms because baseline sensor and model jitter stays inside $\pm\kappa = 0.5\,^\circ\mathrm{C}$. Second, isolating actuator failures first via measured \texttt{power.heater\_draw} and re-integrating the completed step before scoring temperature residuals resolves the ambiguity created by the $35.1\,\mathrm{h}$ cabin thermal lag: cooling caused by a dead heater cannot be misclassified as a high temperature bias, and bias during burnout remains observable. As expected from the detector design, slow drifts below $\kappa = 0.5\,^\circ\mathrm{C}$ per tick in residual accumulation or simultaneous sensor and $(C_{\mathrm{th}}, UA)$ parameter errors remain empirical coverage boundaries rather than formal guarantees.
 
 \paragraph{Resource-management resilience.}
 The irrigation experiments demonstrate that analytical
