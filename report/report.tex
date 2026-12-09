@@ -345,7 +345,7 @@ Every formal threshold in \texttt{safety/requirements.py} ties directly to physi
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.92\linewidth]{../mars_simulation/figures/fig6_temperature_yield_sweep.png}
+    \includegraphics[width=0.92\linewidth]{figures/fig6_temperature_yield_sweep.png}
     \caption{Biological basis of temperature requirements SSR-01 ($7\text{--}32\,^\circ\mathrm{C}$) and SSR-30 ($18\text{--}25\,^\circ\mathrm{C}$) over one 28-day live BioSim cycle with coupled thermal efficiency $\eta_T(T)$ in \texttt{Plant.java}.}
     \label{fig:temp_yield_sweep}
 \end{figure}
@@ -598,14 +598,14 @@ To validate live container coupling, Figures~\ref{fig:temp_bias_rejection} and~\
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.92\linewidth]{../mars_simulation/figures/fig2_sensor_fusion_rejection.png}
+    \includegraphics[width=0.92\linewidth]{figures/fig2_sensor_fusion_rejection.png}
     \caption{Live BioSim $-12\,^\circ\mathrm{C}$ temperature sensor bias rejection: detected in $0\,\mathrm{h}$ via residual CUSUM and replaced by \texttt{ThermalEstimator}, holding $0.11\,^\circ\mathrm{C}$ RMS and unperturbed heater commands.}
     \label{fig:temp_bias_rejection}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.92\linewidth]{../mars_simulation/figures/fig8_cusum_drift_and_bias.png}
+    \includegraphics[width=0.92\linewidth]{figures/fig8_cusum_drift_and_bias.png}
     \caption{Live BioSim two-sided CUSUM response to a $+0.15\,^\circ\mathrm{C/h}$ linear temperature drift (ticks $30\text{--}59$): zero growth during healthy noise inside $\pm\kappa$, $6\,\mathrm{h}$ detection vs.\ $24\,\mathrm{h}$ SSR-10 budget, and $8$-tick calm clearance.}
     \label{fig:cusum_drift}
 \end{figure}
