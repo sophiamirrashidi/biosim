@@ -14,10 +14,11 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 
-\newcommand{\owner}[1]{\par\noindent\textbf{To fill in: #1}\par}
+\emergencystretch=1.5em
+\newcommand{\owner}[1]{\par\medskip\noindent\textbf{To fill in: #1}\par}
 \newcommand{\note}[1]{#1\par}
 
-\title{Keeping a Mars Greenhouse Alive When Sensors and Hardware Fail}
+\title{Keeping a Mars Greenhouse Alive\\ When Sensors and Hardware Fail}
 \author{
   Ameya Swapneel Kore {\small(\texttt{USC ID: 7129949329})} \quad
   Daniel Hernandez {\small(\texttt{USC ID: 2232278340})} \\[3pt]
@@ -92,8 +93,7 @@ Safety, liveness, and performance properties are formalized over discrete hourly
 A trace satisfies $\varphi$ at $t=0$ iff $\rho(\varphi, x, 0) > 0$, while $|\rho|$ quantifies the signed safety margin to violation; missing or \texttt{NaN} samples map to $-\infty$ as a fail-safe default (\texttt{safety/stl.py}), while truncated end-of-trace windows evaluate empty $\mathbf{G}$ as $+\infty$ and empty $\mathbf{F}$ as $-\infty$. Quantitative robustness enables optimization-based falsification to hill-climb toward $\rho < 0$ counterexamples rather than relying on blind pass/fail sampling.
 
 \paragraph{Control barrier functions and hybrid automata.}
-\mbox{}\\
-\hspace*{\parindent}Control Barrier Functions (CBFs) provide a
+Control Barrier Functions (CBFs) provide a
 mathematical framework for enforcing safety constraints in dynamical
 systems. Rather than optimizing only nominal performance, a CBF
 restricts control actions so that system trajectories remain within
@@ -350,8 +350,7 @@ Every formal threshold in \texttt{safety/requirements.py} ties directly to physi
     \label{fig:temp_yield_sweep}
 \end{figure}
 
-\mbox{}\\
-\hspace*{\parindent}We developed executable safety requirements
+We developed executable safety requirements
 to define acceptable greenhouse behavior under sensor faults,
 actuator degradation, and environmental disturbances. The
 requirements are implemented in \texttt{safety/requirements.py}
@@ -491,7 +490,7 @@ barrier-function fail-safe, and STL falsification; thermal model and cooling add
 Baseline NASA BioSim 2.0.0 runs with a fixed cabin temperature ($23\,^\circ\mathrm{C}$ constant in \texttt{SimEnvironment.java}) and no crop temperature response. To couple our continuous Martian thermal model directly into BioSim biology inside the \texttt{biosim-server} Java 21 runtime, we modified three Java files:
 \begin{itemize}
     \item \texttt{SimEnvironment.java}: replaced the constant temperature field with a mutable temperature initialized to $22.0\,^\circ\mathrm{C}$, reset on restart, and exposed \texttt{setTemperature(float)}.
-    \item \texttt{SimulationController.java}: added the HTTP REST endpoint \texttt{POST} \texttt{/api/simulation/\{simID\}} \texttt{/modules/\{moduleName\}/temperature} so the Python \texttt{HybridPlant} loop synchronizes cabin temperature before each hourly step.
+    \item \texttt{SimulationController.java}: added the HTTP REST endpoint \texttt{POST} \texttt{/api/simulation/\allowbreak\{simID\}/\allowbreak modules/\allowbreak\{moduleName\}/\allowbreak temperature} so the Python \texttt{HybridPlant} loop synchronizes cabin temperature before each hourly step.
     \item \texttt{Plant.java}: added \texttt{getEnvironmentTemperature()} and a thermal-efficiency factor $\eta_T(T) \in [0, 1]$ via \texttt{calculateThermalEfficiency}, modeled as a smooth sine bell peaking at $1.0$ at $22\,^\circ\mathrm{C}$ and decaying to $0.0$ at $0\,^\circ\mathrm{C}$ and $35\,^\circ\mathrm{C}$, scaling \texttt{dailyCarbonGain} and vapor-pressure lookups to read live cabin temperature.
 \end{itemize}
 
@@ -757,6 +756,7 @@ idealized radiator; falsification is sampling, not proof; most safety tests on F
 %=====================================================================
 \section*{References}
 \owner{Sophia (keeps the list consistent); each owner adds the sources they cite}
+{\renewcommand{\section}[2]{}\vspace{-0.8em}%
 \begin{thebibliography}{9}
 \bibitem{biosim} D.~Kortenkamp and S.~Bell, ``Simulating Advanced Life Support Systems for Integrated Controls
 Research,'' SAE Technical Paper 2003-01-2546, 2003.
@@ -764,22 +764,24 @@ Research,'' SAE Technical Paper 2003-01-2546, 2003.
 Certificate-based Simplex Architecture for Systems with Approximate and Hybrid Dynamics,'' arXiv:2202.09710v3, 2024.
 \bibitem{page1954} E.~S.~Page, ``Continuous Inspection Schemes,'' \emph{Biometrika}, vol.~41, no.~1/2, pp.~100--115, 1954.
 \bibitem{apogee} Apogee Instruments, ``SQ-500 Full-Spectrum Quantum Sensor: Specifications,'' product datasheet.
-\end{thebibliography}
+\end{thebibliography}%
+}
 
 
 %=====================================================================
 \appendix
 \section{Appendices (optional)}
-\section*{Generative AI Disclosure}
+\subsection{Full Requirements Table (SSR-01 to SSR-30)}
+\owner{Daniel}
+\subsection{Configuration Parameters and Reproduction Commands}
+\owner{Sophia}
+
+\subsection*{Generative AI Disclosure}
 
 Generative AI tools, including ChatGPT and Claude, were used to assist
 with organizing, drafting, editing, and improving the
 clarity of this report. The authors take full responsibility
 for the technical content, mathematical reasoning,
 experimental results, and accuracy of the final submission.
-\paragraph{Full requirements table (SSR-01 to SSR-30).}
-\owner{Daniel}
-\paragraph{Configuration parameters and reproduction commands.}
-\owner{Sophia}
 
 \end{document}
