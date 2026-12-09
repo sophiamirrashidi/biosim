@@ -1,0 +1,687 @@
+% CSCI 513 Final Report: outline
+% Paste into Overleaf as main.tex (pdfLaTeX). Section titles follow the course report template.
+% Rubric weights: Technical Rigor 35, Results 35, Context/Related Work/Novelty 20, Writing 10.
+% "To fill in:" says who writes each part. Delete the notes under it as you fill the part in.
+% Formal reasoning (template + rubric): in every method you write, say what the technique is for,
+% what it assumes, and what it establishes. Keep formal guarantees separate from empirical evidence.
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newcommand{\owner}[1]{\par\noindent\textbf{To fill in: #1}\par}
+\newcommand{\note}[1]{#1\par}
+
+\title{Keeping a Mars Greenhouse Alive When Sensors and Hardware Fail}
+\author{
+  Ameya Swapneel Kore {\small(\texttt{USC ID: 7129949329})} \quad
+  Daniel Hernandez {\small(\texttt{USC ID: 2232278340})} \\[3pt]
+  Siddhant Dudhane {\small(\texttt{USC ID: 3058594558})} \quad
+  Sophia Mirrashidi {\small(\texttt{USC ID: 8636894753})} \\[3pt]
+  Toni Wu {\small(\texttt{USC ID: 2187269307})}
+}
+\date{CSCI 513, Fall 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\owner{Sophia (write last)}
+\note{One paragraph: the problem, why it matters, the approach, and the main results.
+Results to name: no-fault cabin 21.1--24.8\,$^\circ$C at full light; heater burnout $-4.8$\,$^\circ$C without vs.\
+20.5--25.0\,$^\circ$C with the fail-safe; live falsification found no requirement violation.}
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+\subsection{Motivation}
+\owner{Sophia}
+\note{Mars greenhouse with no crew on site; exterior $-120$ to $+20\,^\circ$C; dust storms cut solar to about 6\%;
+Earth is 3--22 light-minutes away. Why it is challenging: hidden state, coupled subsystems, conflicting goals,
+large fault space (presentation slide 4). Source: slides 2 and 4.}
+
+\subsection{Problem Statement}
+\owner{Sophia}
+\note{Keep this separate from the solution. State: plant $x(k+1) = f(x(k), u(k))$ with 1\,h steps;
+observations $y = h(x) + $ sensor faults; fault set $F$; find a policy $\pi$ such that
+$\forall f \in F:\ \mathrm{run}(\pi, f) \models \varphi$. Inputs, outputs, objectives (hard requirements $\varphi$ and the soft
+growth-band and yield goals). Source: slide 3, \texttt{sensor\_safety\_requirements.md}.}
+
+%=====================================================================
+\section{Background / Preliminaries and Related Work}
+
+\subsection{Technical Background}
+\paragraph{Notation and plant model.}
+\owner{Sophia}
+\note{BioSim modules and the state/command keys used in the report (\texttt{interface/schema.py}).}
+
+\paragraph{Lumped thermal model.}
+\owner{Ameya}
+\note{$C\,\dot T = 0.9 P_{\mathrm{lamp}} + P_{\mathrm{heater}} - (UA + u\,UA_{\mathrm{rad}})(T - T_{\mathrm{ext}})$, parameters, exterior
+temperature model. Source: \texttt{thermal/model.py}, \texttt{csci513\_cps\_context.md}.}
+
+\paragraph{Signal Temporal Logic and robustness.}
+\owner{Ameya}
+\note{Syntax and quantitative semantics used in the report; what robustness $\rho$ means.}
+
+\paragraph{Control barrier functions and hybrid automata.}
+\mbox{}\\
+\hspace*{\parindent}Control Barrier Functions (CBFs) provide a
+mathematical framework for enforcing safety constraints in dynamical
+systems. Rather than optimizing only nominal performance, a CBF
+restricts control actions so that system trajectories remain within
+a specified safe region. For the Mars greenhouse, thermal safety
+is represented by the barrier function
+
+\begin{equation}
+    h(T_k) = T_k - T_{\mathrm{floor}},
+\end{equation}
+where $T_k$ is the cabin temperature at simulation step $k$ and
+$T_{\mathrm{floor}} = 16\,^\circ\mathrm{C}$ is the emergency heating
+safety boundary. The discrete-time barrier condition is
+
+\begin{equation}
+    h(T_{k+1}) \geq (1-\gamma)h(T_k),
+    \qquad 0 < \gamma \leq 1.
+\end{equation}
+
+\indent When this inequality is satisfied at every step and the
+initial temperature lies within the safe region, the set
+
+\begin{equation}
+    \mathcal{C} =
+    \{T \in \mathbb{R} : T \geq T_{\mathrm{floor}}\}
+\end{equation}
+is forward invariant under the assumed thermal dynamics and
+sufficient available heating capacity. We use $\gamma = 0.5$,
+which limits the permissible decrease in the temperature safety
+margin between consecutive hourly simulation steps.
+
+\indent The greenhouse also employs a hybrid automaton to combine
+continuous environmental dynamics with discrete supervisory
+decisions. The automaton consists of four operating modes:
+\texttt{NOMINAL}, \texttt{DEGRADED}, \texttt{SAFE\_HOLD}, and
+\texttt{EMERGENCY}.
+
+\indent Transitions toward more severe modes occur immediately when
+their guard conditions are satisfied. Conversely, transitions toward
+less severe modes occur one level at a time and require six
+consecutive ticks during which the lower-severity condition remains
+satisfied. This asymmetric dwell-time policy reduces mode chattering
+caused by fluctuating sensor alarms. Because the implementation
+advances in discrete one-hour steps, its modeled execution also
+excludes Zeno behavior.
+
+\indent Together, the hybrid automaton and CBF provide complementary
+safety mechanisms. The automaton selects an appropriate
+fault-response protocol, while the barrier condition determines
+the heating action required to preserve the modeled thermal
+safety boundary.
+
+\paragraph{Residual-based fault detection.}
+\owner{Ameya}
+\note{Model-based residuals and two-sided CUSUM as used by the monitor. Source: \texttt{estimators/thermal.py}.}
+
+\subsection{Prior Approaches}
+\owner{Sophia}
+\note{Read every paper before citing it. Already read: Kortenkamp and Bell 2003 (BioSim) and Damare et al.\ 2024 (Bb-Simplex);
+see slide 5 for how we differ. Each owner adds one or two papers they have read for their own method
+(e.g.\ STL monitoring for Ameya, falsification tools for Daniel).}
+
+%=====================================================================
+\section{Solution Overview}
+
+\subsection{System Architecture}
+\owner{Sophia}
+\note{Architecture figure (slide 6): BioSim + thermal model $\to$ sensor layer $\to$ monitors $\to$ controllers
+$\to$ supervisors $\to$ actuator layer $\to$ REST. Controllers never see truth; truth is logged for scoring.
+Mark where each formal technique sits.}
+
+\subsection{Assumptions and Constraints}
+\owner{Sophia}
+\note{Thermal model $C$ and $UA$ known; one or two faults at a time; 1\,h actuation delay; command ceilings
+(heater 5\,kW, lamps 20\,kW); 200\,kWh battery, 20\,kW solar; the radiator is idealized (no power draw, no faults).}
+
+%=====================================================================
+\section{Methods / Algorithms}
+
+\subsection{Thermal Control: Heater, Radiator, and Storm Mode}
+\owner{Ameya (thermal model, HVAC); Sophia (radiator and storm mode)}
+\note{Feedforward + PI heating at 22\,$^\circ$C; radiator cooling above 23.5\,$^\circ$C (no integral, and why: windup through
+fail-safe overrides); storm mode raises the cooling setpoint to 29\,$^\circ$C. Source: \texttt{controllers/hvac.py}.}
+
+\subsection{Atmosphere and Temperature Fault Detection}
+\owner{Ameya (sensor fault models, monitor); Daniel (O$_2$, pressure, heater degradation); Sophia (truth handling, monitor in the loop)}
+\note{Sensor layer (lag, noise, drift, bias, stuck, dropout), model-based residuals, fused estimates, actuator fault flags.
+Source: \texttt{sensors/atmosphere.py}, \texttt{estimators/thermal.py}.}
+
+\subsection{Water: Reservoir Estimation and Irrigation}
+\owner{Sophia}
+\note{Estimator (transpiration + 0.61\,L per mol CO$_2$), buffer control (24\,h of uptake, at least 5\,L), recycler.
+Source: \texttt{estimators/water.py}, \texttt{controllers/irrigation.py}.}
+
+\subsection{Root-Zone Sensing and Fault-Aware Irrigation}
+\owner{Siddhant (sensor, RootZoneMonitor); Toni (irrigation integration, water/power sensor fault layer)}
+
+\paragraph{Root-zone level sensor.}
+BioSim grows lettuce hydroponically, so the root zone is the water in the shelf's reservoir. Its true level $L_k$ (\texttt{crop.s0.reservoir\_L}) is truth-only; before this work, controllers saw only the model based estimate $\hat L_k$ of the water estimator. We added a simulated level sensor that reports
+\begin{equation}
+    y_k = \mathrm{clip}_{[0,\,L_{\max}]}\bigl(L_k + b + d\, (k-k_0+1) + \epsilon_k\bigr),
+    \qquad \epsilon_k \sim \mathcal{N}(0,\sigma_s^2),
+\end{equation}
+under the new key \texttt{crop.s0.root\_zone\_L}, where $b$ is a bias fault, $d$ a drift rate starting at fault onset $k_0$, and $L_{\max}=500$\,L. A \emph{stuck} fault repeats the last reading and a \emph{dropout} reports $\bot$. The reservoir is 500\,L under a 10\,m$^2$ bed, so it is only 50\,mm deep and 1\,L is 0.1\,mm of depth. Typical level sensors are accurate to about $\pm1$\,mm, which in the bed itself would be $\pm10$\,L, twice the 5\,L buffer the irrigation controller keeps. We therefore assume the bed drains to a 0.1\,m$^2$ sump, which gives $\sigma_s = 0.1$\,L. To let a sensor measure a hidden quantity without leaking truth to controllers, the loop passes the full truth to sensor layers through the tick context; sensor layers write only their \emph{measurement} into the observations.
+
+\paragraph{Sensor estimator cross check (\texttt{RootZoneMonitor}).}
+This monitor, and the \texttt{LampMonitor} built on it, belong to the architecture's first layer (analytical redundancy): model-based residuals that check each sensor.
+The sensor and the estimator are two independent readings of the same hidden level, so each can check the other. The monitor forms the residual $r_k = y_k - \hat L_k$ and runs one detector per fault signature, so it reports \emph{what} failed, not only that something did:
+\begin{itemize}
+    \item \textbf{Dropout:} $y_k = \bot$.
+    \item \textbf{Stuck:} three identical consecutive readings. A sensor with baseline noise never repeats exactly; readings pinned at 0 or $L_{\max}$ are excluded.
+    \item \textbf{Offset (bias or drift)}: a two sided CUSUM on the residual,
+    \begin{equation}
+        g_k^{+} = \max\bigl(0,\:g_{k-1}^{+} + r_k - \kappa\bigr),\qquad
+        g_k^{-} = \max\bigl(0,\: g_{k-1}^{-} - r_k - \kappa\bigr),
+    \end{equation}
+    with alarm when $\max(g_k^{+},g_k^{-}) > h$. The slack is $\kappa = \delta/2$ for a target shift $\delta = 2$\,L and $h = 5s$, where $s=\sqrt{\sigma_s^2+\sigma_e^2}=0.33$\,L is the nominal spread of $r$ and $\sigma_e = 0.31$\,L is the estimator's measured RMS error. The alarm latches until $|r_k| < 2s$ for 24 consecutive hours.
+    \item \textbf{Estimator fault:} the estimator flags itself degraded, or CO$_2$ is below 300\,ppm, where its uptake model is known to drift high. The residual is then not trusted, so the CUSUM is reset instead of blaming the sensor.
+\end{itemize}
+The monitor outputs the inverse-variance average of the healthy sources,
+\begin{equation}
+    \tilde L_k = w\,y_k + (1-w)\,\hat L_k,\qquad w = \frac{\sigma_e^2}{\sigma_s^2+\sigma_e^2}\approx 0.91,
+\end{equation}
+or the single healthy source, together with which source it trusts and the active fault labels.
+\emph{What this assumes and what it gives.} If the two errors are independent, zero-mean, and have the stated variances, $\tilde L_k$ is the minimum-variance unbiased linear combination of the two, with variance $\sigma_s^2\sigma_e^2/(\sigma_s^2 + \sigma_e^2)$. The CUSUM is the standard sequential test for a mean shift~\cite{page1954}. Its thresholds were set from the nominal spread, not derived from a target false-alarm rate, so its detection delays and false-alarm counts are empirical results (Section~\ref{sec:rz_results}), not guarantees. The monitor detects a fault in one source at a time. If the sensor and the estimator fail together, it cannot tell which source is right.
+
+\paragraph{Harvest handling.}
+Live runs showed that after a harvest the estimator settles about 2.4\,L low within roughly 25\,h and never recovers, because the replanted crop reports the old crop's CO$_2$ uptake. This is a known model error, not a fault, but over a 1000-hour run it raised about 315 false offset alarms. The monitor therefore watches the harvested biomass store. For 36\,h after a harvest it uses the sensor alone and raises no offset alarm. At the end of that window it re-zeroes the estimate: the mean residual over the last 12\,h becomes a standing correction on $\hat L_k$. The estimator itself is unchanged.
+
+\paragraph{Fault-aware irrigation integration.}
+We integrated the \texttt{RootZoneMonitor} into the irrigation
+controller to select a trusted reservoir level from the sensor
+and model-based estimator. When the sensor is faulty or
+unavailable, irrigation falls back to the estimator; when
+the estimator is degraded, the healthy sensor is used.
+The monitor is optional, preserving compatibility with the
+original estimator-based controller.
+
+\paragraph{Water and power sensor faults.}
+We implemented a reproducible fault-injection layer covering
+eight water and power measurement channels. For a true
+measurement $x_k$, the observation is modeled as
+
+\begin{equation}
+y_k =
+\begin{cases}
+x_k, & \text{nominal},\\
+x_k+\epsilon_k, & \text{noise},\\
+x_k+b, & \text{bias},\\
+\bot, & \text{dropout},
+\end{cases}
+\end{equation}
+
+where $\epsilon_k \sim \mathcal{N}(0,\sigma^2)$, $b$ is a
+constant offset, and $\bot$ denotes an unavailable reading.
+Faults affect only controller observations, preserving
+ground truth for independent evaluation.
+
+\note{Sensor and estimator cross-check; fallback when the sensor is flagged. Source: \texttt{sensors/root\_zone.py},
+\texttt{estimators/root\_zone.py}, \texttt{interface/water\_power\_sensors.py}.}
+
+\subsection{Lighting: PAR Sensing, Lamp Faults, and Lighting Control}
+
+
+\paragraph{LED lamps, PAR sensing, and lamp faults.}
+We added an optional lamp efficacy to BioSim's shelf and set it to $\eta = 4.05\,\mu$mol\,J$^{-1}$, which models an assumed 2.7\,$\mu$mol\,J$^{-1}$ LED fixture scaled by 24/16 for BioSim's 16\,h photoperiod, so the light delivered to the crop is
+\begin{equation}
+    \mathrm{PPF}_k = \min\!\left(\eta P_k / A,\ \mathrm{PPF}_{\mathrm{need}}\right),
+\end{equation}
+where $P_k$ is the lamp draw and $A = 10$\,m$^2$. Full light (295\,$\mu$mol\,m$^{-2}$\,s$^{-1}$) costs 729\,W and 90\,\% of it becomes cabin heat. A PAR sensor ($\sigma = 1.5$)~\cite{apogee} reports the delivered light with the shared sensor faults. Lamp faults are \emph{efficiency} (a fraction $\rho$ of the power gets through), \emph{stuck}, and \emph{dropout}.
+The \texttt{LampMonitor} separates a weak lamp from a lying sensor. A lamp fault is flagged when the measured draw differs from the command by more than 5\,\% for 2\,h. A sensor fault is flagged when the PAR reading disagrees with the light predicted from the measured draw, using the same  \texttt{RootZoneMonitor}. Because the lamp check never reads the sensor, and the sensor check uses measured rather than commanded power, neither fault raises the other's alarm, assuming a healthy power meter.
+
+\paragraph{Lighting controller.}
+Controller v1 dimmed on battery charge alone. Storm runs showed that it dimmed when the battery was never at risk, and that dimming while the heater runs saves only about 10\,\% of the lamp power, since the heater replaces the lost lamp heat. Controller v2 dims only while the heater is idle, and dims on the hours the battery will last above the 5\,kWh reserve,
+\begin{equation}
+    H_k = \frac{\max(0,\,E_k - E_{\mathrm{res}})}{(E_{k-24} - E_k)/24\,\mathrm{h}}.
+\end{equation}
+The lamps go to 75\,\% when $H_k$ falls below a horizon of 48, 96 or 168\,h (young, middle and old crop), and to 30\,\% below half of it, because early light matters most for yield
+(Section~\ref{sec:light_results}). A detected lamp fault with ratio $\rho$ scales the request by $\min(1.5,\,1/\rho)$. These rules are heuristics with no formal guarantee; battery safety is left to the power supervisor (Section~\ref{sec:power_supervisor}).
+
+\subsection{Power Budget Supervisor}
+\owner{Toni}
+\label{sec:power_supervisor}
+
+To coordinate competing electrical demands, we implemented
+a centralized \texttt{PowerBudgetSupervisor}. At each
+one-hour tick, the available power budget is
+
+\begin{equation}
+B_0 =
+\frac{\max(0,E_k-E_{\mathrm{res}})}{\Delta t},
+\end{equation}
+
+where $E_k$ is the observed battery energy,
+$E_{\mathrm{res}}=5000$~Wh is the configured reserve,
+and $\Delta t=1$~h. Future solar generation is excluded
+to avoid overestimating available energy.
+
+Power is allocated sequentially in the order
+heater, lighting, and water recycler:
+
+\begin{align}
+P_i^{\mathrm{alloc}} &=
+\min(P_i^{\mathrm{req}},B_{i-1}),\\
+B_i &= B_{i-1}-P_i^{\mathrm{alloc}}.
+\end{align}
+
+Heating receives priority because extreme cold presents
+an immediate survival risk. Non-power commands remain
+unchanged.
+
+\paragraph{Conditional safety guarantee.}
+For $E_k \geq E_{\mathrm{res}}$, the allocation rule gives
+
+\begin{align}
+E_{k+1}
+&\geq E_k-\Delta t\sum_i P_i^{\mathrm{alloc}}\\
+&\geq E_k-(E_k-E_{\mathrm{res}})\\
+&=E_{\mathrm{res}}.
+\end{align}
+
+Thus, the configured battery reserve is forward invariant,
+assuming accurate battery measurements, nonnegative solar
+generation, complete load accounting, and no subsequent
+command overrides. This does not guarantee crop survival
+under arbitrary energy shortages.
+\note{Priority order (heater, lamps, recycler) and the 5\,kWh reserve. Source: \texttt{supervisors/power.py}.}
+
+\subsection{Safety Requirements in STL}
+\owner{Ameya (specifications); Daniel (executable requirements SSR-01 to SSR-30, hazard analysis)}
+\note{Hazards $\to$ requirements; requirement classes (hard safety, liveness, security, soft); why temporal logic is
+needed (deadlines such as ``above 15\,$^\circ$C within 2\,h''). Source: \texttt{safety/requirements.py}.}
+\mbox{}\\
+\hspace*{\parindent}We developed executable safety requirements
+to define acceptable greenhouse behavior under sensor faults,
+actuator degradation, and environmental disturbances. The
+requirements are implemented in \texttt{safety/requirements.py}
+and evaluated using Signal Temporal Logic (STL).
+
+\indent The requirements were derived from a hazard analysis
+identifying principal failure scenarios, summarized in
+Table~\ref{tab:greenhouse_hazards}.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Principal greenhouse hazards and their mitigations.}
+    \label{tab:greenhouse_hazards}
+    \begin{tabular}{@{}lp{0.32\linewidth}p{0.49\linewidth}@{}}
+        \toprule
+        ID & Hazard & Mitigation \\
+        \midrule
+        H1 & Temperature sensor reads too high
+           & Model-based estimation and bounded heating. \\
+        H2 & Temperature sensor reads too low or drops out
+           & Safe-hold and overheating protection. \\
+        H3 & Unreliable CO$_2$ measurement
+           & Mass-balance injection control. \\
+        H4 & Incorrect pressure measurement
+           & Pressure fault detection and trusted estimation. \\
+        H5 & Heater failure
+           & Emergency lamp-based heating. \\
+        H6 & Invalid actuator commands
+           & Command validation and saturation. \\
+        H7 & Intermittent fault alarms
+           & Supervisory dwell-time policy. \\
+        H8 & CO$_2$ injector stuck open
+           & Independent hardware isolation valve. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\indent The executable requirements are divided into four
+classifications: hard safety, bounded liveness, security,
+and soft performance.
+
+\indent Hard safety requirements define physical conditions
+that must remain satisfied throughout operation, including
+cabin temperature, atmospheric composition, battery energy,
+and root-zone water availability. Bounded liveness requirements
+specify actions that must occur within a finite time, such
+as fault detection and recovery. Security requirements
+constrain actuator commands to valid numerical ranges.
+Soft performance requirements describe desirable operating
+conditions that may be temporarily sacrificed to preserve
+system survival.
+
+\indent For example, the cabin survival requirement SSR-01
+is expressed as
+
+\begin{equation}
+    \varphi_{\mathrm{SSR01}} =
+    \mathbf{G}_{[0,H]}(7 \leq T \leq 32),
+\end{equation}
+where $H$ is the evaluated simulation horizon and temperature
+is measured in degrees Celsius.
+
+\indent The heater recovery requirement SSR-23 additionally
+introduces a temporal obligation:
+
+\begin{equation}
+    \varphi_{\mathrm{SSR23}} =
+    \mathbf{G}\left(
+        f_{\mathrm{heater}}
+        \rightarrow
+        \mathbf{F}_{[0,2]}
+        \mathbf{G}_{[0,6]}(T \geq 15)
+    \right).
+\end{equation}
+
+\indent This requirement specifies that following a heater
+fault, the cabin must reach at least $15\,^\circ\mathrm{C}$
+within two hours and maintain that condition for six hours.
+
+\indent Sensor fault detection requirements SSR-10 through
+SSR-14 are represented by
+
+\begin{equation}
+    \varphi_{\mathrm{detect},c} =
+    \mathbf{G}\left(
+        f_c \rightarrow
+        \mathbf{F}_{[0,d]}a_c
+    \right),
+\end{equation}
+where $f_c$ denotes an applicable fault on channel $c$,
+$a_c$ denotes its corresponding alarm, and $d$ is the
+fault-specific detection deadline.
+
+\indent The deadlines are one hour for dropout, four hours
+for stuck readings, six hours for detectable bias, and
+24 hours for detectable drift. Minimum fault magnitudes
+are specified to avoid requiring detection of disturbances
+that cannot reliably be distinguished from measurement noise.
+
+\indent Each applicable requirement is evaluated using a
+quantitative STL robustness score $\rho$. Positive robustness
+indicates satisfaction, negative robustness indicates violation,
+and zero represents the satisfaction boundary. The implemented
+evaluator requires strictly positive robustness for a pass.
+
+\indent Physical safety requirements are evaluated using logged
+ground-truth states, whereas fault flags and supervisory modes
+are obtained from the monitoring and control layers. Ground
+truth is reserved for evaluation and is not supplied to the
+operational controllers.
+
+\indent The complete set of executable requirements is provided
+in Appendix~\ref{app:safety_requirements}.
+
+\subsection{Fail-Safe Supervisor}
+\owner{Daniel}
+\note{Four-mode hybrid automaton, protocols P1--P6, barrier-function sizing of emergency lamp heat and the radiator cap.
+State the guarantee and its assumptions (model parameters, lamp capacity). Source: \texttt{safety/failsafe.py}.}
+
+\subsection{Falsification}
+\owner{Daniel}
+\note{Search space, random + local search on robustness, what a counterexample means. Note: falsification finds
+violations but does not prove their absence. Source: \texttt{scripts/sensor\_safety\_check.py}.}
+
+\subsection{Novelty}
+\owner{Sophia}
+\note{New application domain (life support) for runtime assurance; new combination of fault-aware estimation,
+barrier-function fail-safe, and STL falsification; thermal model and cooling added to BioSim.}
+
+%=====================================================================
+\section{Implementation}
+
+\subsection{Software Framework}
+\owner{Sophia; Ameya (BioSim Java temperature patches)}
+\note{BioSim (Java 21, REST), Python interface and \texttt{run()} loop, Docker, OpenMCT, tick logging, test suite.}
+
+\subsection{Integration Details}
+\owner{Sophia (coordinates); each owner adds one challenge from their part}
+
+
+\paragraph{Resource-management integration.}
+The root-zone monitor was integrated as an optional
+component of the existing irrigation controller, enabling
+fault-aware feedback without replacing its control logic.
+Similarly, the power supervisor uses the existing simulation
+loop's supervisor hook, allowing independently developed
+controllers to coordinate electrical consumption without
+changing their command interfaces. Sensor dropout is
+represented as missing data rather than zero to distinguish
+measurement failures from physical resource depletion.
+
+\paragraph{Sensing hidden state.}
+The loop originally gave sensor layers only the public state, so no sensor could measure the truth-only reservoir level. Sensor layers now receive the full truth but may write only measurements into the observations, and a test checks that truth-only keys never reach a controller. Long live runs also exposed the post-harvest estimator drift, which offline \texttt{FakePlant} tests could not show because \texttt{FakePlant} does not replant.
+
+\note{Nontrivial issues: LED lamp change broke the water checks (crop at 1.4\% light); HVAC integral windup through
+fail-safe overrides; cooling vs.\ storm energy; monitor model must include the radiator.}
+
+%=====================================================================
+\section{Experimental Results}
+
+\subsection{Experimental Setup}
+\owner{Sophia}
+\note{Live BioSim vs.\ FakePlant; fault injection (tick, duration, kinds); metrics (detection delay, false alarms,
+harvest, battery minimum, temperature range, STL robustness); how to reproduce (commands in the README).}
+
+\subsection{Quantitative Results}
+\paragraph{Water and root zone.}
+\owner{Sophia (water); Toni and Siddhant (root zone)}
+
+\paragraph{Root zone monitor.}
+\label{sec:rz_results}
+We replayed one 1000-hour live BioSim cycle through the sensor and monitor for a nominal run and six faults, each injected at hour 300 for 120\,h (Table~\ref{tab:rootzone}). No scenario raised an alarm outside its fault window. The combined level's RMS error was 0.089\,L, against 0.098\,L for the sensor and 1.359\,L for the estimate, which drifts after harvest.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Root zone fault detection delay, live BioSim.}
+    \label{tab:rootzone}
+    \small
+    \begin{tabular}{lr}
+    \toprule
+    Fault & Delay (h) \\
+    \midrule
+    Bias $+3$\,L / $-2$\,L  & 0 / 1 \\
+    Drift $+0.05$\,L/h  & 25 \\
+    Stuck / dropout & 1 / 0 \\
+    Estimator degraded  & 0 \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+\paragraph{Fault-aware irrigation.}
+In a 90-hour \texttt{FakePlant} simulation, a 10-hour
+root-zone sensor dropout was injected at tick 50.
+The controller selected the model-based estimate throughout
+the fault and maintained valid irrigation commands.
+Sensor measurements resumed at tick 60. A second test
+introduced a $-2$~L bias for 20 hours, during which the
+monitor detected the offset and selected the estimator.
+
+Five additional water/power sensor tests verified nominal
+measurements, bias, dropout, reproducible noise, and
+scheduled fault timing without altering ground truth.
+
+
+\note{Reservoir chart (slide 7); root-zone detection table (slide 8).}
+\paragraph{Atmosphere fault detection.}
+\owner{Ameya}
+\note{Detection-delay table (slide 10); fused vs.\ sensed error.}
+\paragraph{Light response.}
+
+\label{sec:light_results}
+We ran one 28-day cycle per lighting condition on live BioSim~\cite{biosim}, holding CO$_2$ and water fixed
+(Table~\ref{tab:light}). Yield is very sensitive to light: at 75\,\% of full light the harvest
+falls by 56\,\%. When light is lost matters more than how much: a 72\,h blackout costs 42\,\% of
+the harvest at hour 100 but 5\,\% at hour 550. Light loss cost yield but killed the crop only at
+or below 10\,\% of full light.
+
+\begin{table}[htbp]
+\centering
+\caption{Harvest vs.\ light, one 28-day cycle on 10\,m$^2$.}
+\label{tab:light}
+\small
+\begin{tabular}{lr}
+\toprule
+Condition & Harvest (kg) \\
+\midrule
+Full / 90\,\% / 75\,\% / 50\,\% light & 32.8 / 25.0 / 14.4 / 4.2 \\
+25\,\% / 10\,\% / 0\,\% light         & 0.4 / $\approx$0 / 0 \\
+72\,h blackout at hour 100 / 336 / 550 & 19.1 / 25.6 / 31.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{Lighting in dust storms.}
+Table~\ref{tab:storm_v1v2} compares lighting policies in an early dust storm (solar cut to about 6\,\%), from runs made before the radiator was added. In the 14-day storm, v1 lost 3.5\,kg by dimming although the battery was never at risk, while v2 matched fixed lamps. No policy prevented freezing in the 21-day storm. With the radiator, v2 raised the 14-day battery minimum from 9.9 to 14.9\,kWh (early) and 24.3 to 32.4\,kWh (late), keeping the 10\,kWh hard requirement that fixed lamps broke in the early storm. In fault tests, a 70\,\% lamp efficiency was caught in 2\,h and compensated to full light, and a $-15$ PAR bias was caught at once without moving the lamps.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Lighting policy in the early dust storm (before the radiator).}
+    \label{tab:storm_v1v2}
+    \small
+    \begin{tabular}{llrrr}
+        \toprule
+        Storm & Lighting & Harvest (kg) & Heater short (h) & Battery min (kWh) \\
+        \midrule
+        14 days & fixed / v1 / v2 & 29.7 / 26.2 / 29.5 & 0 / 0 / 0 & 20.5 / 25.7 / 22.2 \\
+        21 days & fixed / v1 / v2 & 16.9 / 16.1 / 17.5 & 137 / 120 / 130 & 5.0 / 5.0 / 5.0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\paragraph{Power supervisor validation.}
+Six dedicated tests evaluated power allocation, reserve
+protection, command compatibility, and solar malfunction
+response. With 10~kWh stored and a 5~kWh reserve,
+the supervisor allocated a 5~kW budget as shown in
+Table~\ref{tab:power_allocation}.
+
+\begin{table}[htbp]
+\centering
+\caption{Power allocation under insufficient supply.}
+\label{tab:power_allocation}
+\small
+\begin{tabular}{lrr}
+\toprule
+Subsystem & Requested (W) & Allocated (W) \\
+\midrule
+Heating   & 4000 & 4000 \\
+Lighting  & 3000 & 1000 \\
+Recycler  & 1540 & 0 \\
+\midrule
+Total     & 8540 & 5000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In a 50-hour \texttt{FakePlant} simulation with a
+20-hour solar malfunction reducing generation by 50\%,
+the battery remained at or above the configured 5~kWh
+reserve throughout the logged run.
+
+\paragraph{Integrated storm experiments.}
+In live BioSim, the tested 14-day storms caused no heater
+power shortfalls. Adaptive lighting increased minimum
+battery energy from 10.6 to 13.9~kWh in the early storm
+and from 23.7 to 31.4~kWh in the late storm.
+However, the tested 21-day storm exhausted the available
+battery margin, resulting in 146 hours of heater shortfall
+and a minimum cabin temperature of $-17.8\,^\circ$C.
+
+
+
+\note{Storm table (slide 13). Source: \texttt{results/storm\_run.md}.}
+\paragraph{Safety scenarios and falsification.}
+\owner{Daniel}
+\note{Scenario table with and without the fail-safe; falsification counts (94 $\to$ 0 on seed 1; 0 live).
+Source: \texttt{safety/README.md}.}
+
+\subsection{Qualitative Observations}
+\owner{Daniel (demo); Sophia (logged tick example)}
+\note{Demo screenshot and what it shows; one logged tick showing sensor vs.\ truth vs.\ fused estimate (slide 6).}
+
+\subsection{Analysis and Discussion}
+\owner{Each owner discusses their own results; Sophia ties them together}
+
+\paragraph{Resource-management resilience.}
+The irrigation experiments demonstrate that analytical
+redundancy enables continued control during sensor failures,
+although valid commands alone do not guarantee the physical
+water safety invariant.
+
+The power experiments reveal the importance of subsystem
+coupling. Since 90\% of lamp power becomes cabin heat in
+our model, reducing lighting during active heating saves
+approximately
+
+\begin{equation}
+\Delta P_{\mathrm{net}}
+\approx 0.1\Delta P_{\mathrm{lamp}},
+\end{equation}
+
+assuming the heater replaces the lost heat. This motivates
+dimming primarily while heating is inactive.
+
+Although resource prioritization protects the configured
+battery reserve, it cannot compensate for a sustained energy
+deficit, as demonstrated by the 21-day storm. Furthermore,
+the experimental 5~kWh reserve must be distinguished from
+the 10~kWh formal requirement SSR-04. Battery sensor
+corruption and simultaneous sensor-estimator failure remain
+limitations of the current implementation.
+
+\paragraph{Sensing and lighting.}
+Cross checking each sensor against a model caught every injected root-zone and lighting fault and told lamp faults from sensor faults, but the delays come from one live run per fault, so they are evidence rather than guarantees. The main lighting finding is the coupling between subsystems: since lamp power is also cabin heat, dimming pays off only while the heater is idle. Lighting cannot save the crop in storms longer than about 14 days, which are limited by energy, not control. The lamp check is paused below 20\,kWh, when the power supervisor may cut the lamps on purpose, so a lamp fault in a deep storm would go unflagged.
+
+\note{What each result shows, whether it meets the objectives, unexpected findings (radiator vs.\ storm energy,
+falsifier finding the 80--90\% heater gap), failure cases. Separate evidence from conjecture.}
+
+\subsection{Limitations}
+\owner{Daniel}
+\note{Stuck-open CO$_2$ valve needs hardware; storms over about 14 days; sensor bias during heater burnout (F-3);
+idealized radiator; falsification is sampling, not proof; most safety tests on FakePlant.}
+
+%=====================================================================
+\section{Conclusion}
+\owner{Daniel}
+\note{Main contributions and findings, the key challenge overcome, limitations, and future work (slide 16).}
+
+%=====================================================================
+\section*{References}
+\owner{Sophia (keeps the list consistent); each owner adds the sources they cite}
+\begin{thebibliography}{9}
+\bibitem{biosim} D.~Kortenkamp and S.~Bell, ``Simulating Advanced Life Support Systems for Integrated Controls
+Research,'' SAE Technical Paper 2003-01-2546, 2003.
+\bibitem{bbsimplex} A.~Damare, S.~Roy, R.~Sharma, K.~DSouza, S.~A.~Smolka, and S.~D.~Stoller, ``A Barrier
+Certificate-based Simplex Architecture for Systems with Approximate and Hybrid Dynamics,'' arXiv:2202.09710v3, 2024.
+\bibitem{page1954} E.~S.~Page, ``Continuous Inspection Schemes,'' \emph{Biometrika}, vol.~41, no.~1/2, pp.~100--115, 1954.
+\bibitem{apogee} Apogee Instruments, ``SQ-500 Full-Spectrum Quantum Sensor: Specifications,'' product datasheet.
+\end{thebibliography}
+
+
+%=====================================================================
+\appendix
+\section{Appendices (optional)}
+\section*{Generative AI Disclosure}
+
+Generative AI tools, including ChatGPT and Claude, were used to assist
+with organizing, drafting, editing, and improving the
+clarity of this report. The authors take full responsibility
+for the technical content, mathematical reasoning,
+experimental results, and accuracy of the final submission.
+\paragraph{Full requirements table (SSR-01 to SSR-30).}
+\owner{Daniel}
+\paragraph{Configuration parameters and reproduction commands.}
+\owner{Sophia}
+
+\end{document}
