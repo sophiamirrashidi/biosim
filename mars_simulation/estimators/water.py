@@ -40,6 +40,7 @@ class ReservoirEstimator:
         self.level = self.initial_level
         self.r = self.r0
         self._prev_vapor: Optional[float] = None
+        self._prev_dirty: Optional[float] = None
         self._prev_transp: Optional[float] = None
         self._prev_co2: Optional[float] = None
         self._prev_exact = False
@@ -49,20 +50,30 @@ class ReservoirEstimator:
         """obs: the state after a step. cap_L: the crop water command that was in force
         during that step (the controller's previous command)."""
         vapor = obs.get("gh.vapor_mol")
+        dirty = obs.get("water.dirty_L")
         if self._prev_vapor is None:
             # first call, before any step: nothing moved yet
             self._prev_vapor = vapor
+            self._prev_dirty = float(dirty) if dirty is not None else None
             return self._report(transp=0.0, uptake=0.0, exact=False, degraded=vapor is None)
 
         R = obs.get(self.prefix + "reservoir_capacity_L")
         draw = obs.get("water.crop_draw_L")
         tank = obs.get("water.potable_L")
         dehum = obs.get("water.dehumidified_L")
+        rec = obs.get("water.recycled_L")
         co2 = obs.get(self.prefix + "co2_inhaled_mol")
         degraded = any(v is None for v in (R, draw, tank, dehum, co2, vapor)) or self._prev_vapor is None
 
-        if vapor is not None and dehum is not None and self._prev_vapor is not None:
-            transp = max(0.0, (vapor - self._prev_vapor) * L_PER_MOL_WATER + dehum)
+        # BioSim's Dehumidifier keeps reporting its last non-zero flow rate when idle below RH 0.70.
+        # Derive condensed water directly from Dirty_Water_Store conservation when available.
+        dehum_eff = dehum
+        if dirty is not None and rec is not None and self._prev_dirty is not None:
+            dehum_eff = max(0.0, float(dirty) - self._prev_dirty + float(rec))
+
+        if vapor is not None and dehum_eff is not None and self._prev_vapor is not None:
+            # Keep vapor balance signed so RH fluctuations cancel instead of ratcheting upward.
+            transp = (vapor - self._prev_vapor) * L_PER_MOL_WATER + dehum_eff
         else:
             transp = None
         uptake = (transp + self.r * co2) if (transp is not None and co2 is not None) else self._last_uptake
@@ -87,6 +98,8 @@ class ReservoirEstimator:
         self.level = max(0.0, level_pre - uptake)
 
         self._prev_vapor = vapor
+        if dirty is not None:
+            self._prev_dirty = float(dirty)
         self._prev_transp = transp
         self._prev_co2 = co2
         self._prev_exact = exact

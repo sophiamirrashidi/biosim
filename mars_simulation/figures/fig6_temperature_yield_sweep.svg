@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Helvetica Neue, Arial, sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect x="0" y="0" width="1600" height="68" fill="#0f172a"/>
+<text x="40" y="33" fill="#ffffff" font-size="23" font-weight="700">Live BioSim: Lettuce Harvest vs. Cabin Temperature (Biological Basis for SSR-01 &amp; SSR-30)</text>
+<text x="40" y="55" fill="#cbd5e1" font-size="14">28-day cycle (700 ticks) at full LED light (729 W) &amp; 1200 ppm CO₂. Explains growth band (18–25 °C) vs. survival cliff (7–32 °C).</text>
+<rect x="396.0" y="170" width="985.7" height="610" fill="#fef3c7" opacity="0.35"/>
+<rect x="829.7" y="170" width="276.0" height="610" fill="#dcfce7" opacity="0.55"/>
+<rect x="120" y="170" width="1380" height="610" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+<line x1="396.0" y1="170" x2="396.0" y2="780" stroke="#dc2626" stroke-width="2" stroke-dasharray="7,4"/>
+<line x1="1381.7" y1="170" x2="1381.7" y2="780" stroke="#dc2626" stroke-width="2" stroke-dasharray="7,4"/>
+<line x1="750.9" y1="170" x2="750.9" y2="780" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="5,4"/>
+<text x="967.7" y="155" fill="#166534" font-size="13" font-weight="700" text-anchor="middle">SSR-30 Growth (18–25 °C: ≥93.6% Yield)</text>
+<text x="402.0" y="200" fill="#dc2626" font-size="12" font-weight="700">7 °C (SSR-01)</text>
+<text x="744.9" y="224" fill="#ea580c" font-size="12" font-weight="700" text-anchor="end">16 °C CBF Floor</text>
+<text x="1375.7" y="200" fill="#dc2626" font-size="12" font-weight="700" text-anchor="end">32 °C (SSR-01)</text>
+<text x="42" y="475" fill="#0f172a" font-size="14" font-weight="700" transform="rotate(-90 42 475)" text-anchor="middle">28-Day Lettuce Harvest (kg)</text>
+<line x1="114" y1="780.0" x2="120" y2="780.0" stroke="#475569" stroke-width="1.5"/>
+<text x="108" y="784.0" fill="#334155" font-size="12" text-anchor="end">0 kg</text>
+<line x1="114" y1="644.4" x2="120" y2="644.4" stroke="#475569" stroke-width="1.5"/>
+<text x="108" y="648.4" fill="#334155" font-size="12" text-anchor="end">8 kg</text>
+<line x1="114" y1="508.9" x2="120" y2="508.9" stroke="#475569" stroke-width="1.5"/>
+<text x="108" y="512.9" fill="#334155" font-size="12" text-anchor="end">16 kg</text>
+<line x1="114" y1="373.3" x2="120" y2="373.3" stroke="#475569" stroke-width="1.5"/>
+<text x="108" y="377.3" fill="#334155" font-size="12" text-anchor="end">24 kg</text>
+<line x1="114" y1="237.8" x2="120" y2="237.8" stroke="#475569" stroke-width="1.5"/>
+<text x="108" y="241.8" fill="#334155" font-size="12" text-anchor="end">32 kg</text>
+<line x1="120.0" y1="780" x2="120.0" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="120.0" y="806" fill="#334155" font-size="12" text-anchor="middle">0°C</text>
+<line x1="317.1" y1="780" x2="317.1" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="317.1" y="806" fill="#334155" font-size="12" text-anchor="middle">5°C</text>
+<line x1="396.0" y1="780" x2="396.0" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="396.0" y="806" fill="#334155" font-size="12" text-anchor="middle">7°C</text>
+<line x1="514.3" y1="780" x2="514.3" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="514.3" y="806" fill="#334155" font-size="12" text-anchor="middle">10°C</text>
+<line x1="711.4" y1="780" x2="711.4" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="711.4" y="806" fill="#334155" font-size="12" text-anchor="middle">15°C</text>
+<line x1="829.7" y1="780" x2="829.7" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="829.7" y="806" fill="#334155" font-size="12" text-anchor="middle">18°C</text>
+<line x1="987.4" y1="780" x2="987.4" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="987.4" y="806" fill="#334155" font-size="12" text-anchor="middle">22°C</text>
+<line x1="1105.7" y1="780" x2="1105.7" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="1105.7" y="806" fill="#334155" font-size="12" text-anchor="middle">25°C</text>
+<line x1="1263.4" y1="780" x2="1263.4" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="1263.4" y="806" fill="#334155" font-size="12" text-anchor="middle">29°C</text>
+<line x1="1381.7" y1="780" x2="1381.7" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="1381.7" y="806" fill="#334155" font-size="12" text-anchor="middle">32°C</text>
+<line x1="1500.0" y1="780" x2="1500.0" y2="787" stroke="#475569" stroke-width="1.5"/>
+<text x="1500.0" y="806" fill="#334155" font-size="12" text-anchor="middle">35°C</text>
+<polyline fill="none" stroke="#1d4ed8" stroke-width="3.5" points="120.0,780.0 317.1,568.9 396.0,495.3 514.3,410.6 711.4,288.7 829.7,243.8 987.4,224.0 1105.7,260.1 1263.4,411.2 1381.7,582.7 1500.0,780.0"/>
+<circle cx="120.0" cy="780.0" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="120.0" y="768.0" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">0.0 kg</text>
+<circle cx="317.1" cy="568.9" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="301.1" y="554.9" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">12.5 kg</text>
+<circle cx="396.0" cy="495.3" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="380.0" y="481.3" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">16.8 kg</text>
+<circle cx="514.3" cy="410.6" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="498.3" y="396.6" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">21.8 kg</text>
+<circle cx="711.4" cy="288.7" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="711.4" y="274.7" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">29.0 kg</text>
+<circle cx="829.7" cy="243.8" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="829.7" y="229.8" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">31.6 kg</text>
+<circle cx="987.4" cy="224.0" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="987.4" y="210.0" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">32.8 kg</text>
+<circle cx="1105.7" cy="260.1" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="1105.7" y="246.1" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">30.7 kg</text>
+<circle cx="1263.4" cy="411.2" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="1281.4" y="397.2" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">21.8 kg</text>
+<circle cx="1381.7" cy="582.7" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="1399.7" y="568.7" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">11.6 kg</text>
+<circle cx="1500.0" cy="780.0" r="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+<text x="1500.0" y="768.0" fill="#0f172a" font-size="11.5" font-weight="700" text-anchor="middle">0.0 kg</text>
+<text x="810" y="846" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">Constant Cabin Temperature (°C)</text>
+<text x="810" y="874" fill="#64748b" font-size="12" text-anchor="middle">Coupled via Plant.calculateThermalEfficiency(): peak 32.81 kg at 22 °C; collapses to 0 kg at 0 °C &amp; 35 °C; CBF keeps emergency ≥ 16 °C (~91% yield).</text>
+</svg>

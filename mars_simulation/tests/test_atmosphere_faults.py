@@ -273,7 +273,10 @@ class TestAtmosphereTemperatureMonitor(unittest.TestCase):
         self.assertTrue(detected, "CUSUM failed to detect +4.0 °C temperature bias")
 
     def test_detects_heater_burnout_actuator_fault(self):
-        # Controller demands 2000 W heating, power store has plenty, but actual draw is 0 W
+        # Controller demands 2000 W heating, power store has plenty, but actual draw is 0 W.
+        # Real physics cools along the 0 W trajectory from 15.0 C while heater is burned out.
+        self.monitor.reset(initial_temp_C=15.0, initial_co2_ppm=1200.0)
+        truth_thermal = ThermalEstimator(initial_temp_C=15.0)
         obs: State = {
             "gh.temp_C": 15.0,
             "gh.co2_ppm": 1200.0,
@@ -284,11 +287,60 @@ class TestAtmosphereTemperatureMonitor(unittest.TestCase):
         }
         # First tick registers command
         self.monitor.update(obs, commands={"cmd.heater_W": 2000.0})
-        # Second tick verifies actual draw remained 0
-        diag = self.monitor.update(obs, commands={"cmd.heater_W": 2000.0})
+        # Second tick advances true 0 W physics cleanly and verifies burnout is flagged
+        truth_thermal.step(hour=3.0, crop_power_W=200.0, heater_power_W=0.0)
+        obs2 = dict(obs, **{"gh.temp_C": truth_thermal.lag_temp_C, "time.hour_of_day": 3.0})
+        diag = self.monitor.update(obs2, commands={"cmd.heater_W": 2000.0})
         self.assertIn("heater_burnout", diag["actuator_faults"])
-        # In heater burnout, physical sensor is trusted for cabin cooling
-        self.assertEqual(diag["temp_trusted"], "sensor")
+        # With measured heater draw replaying the thermal model, healthy sensor and model agree
+        self.assertEqual(diag["temp_trusted"], "both")
+
+    def test_detects_temperature_bias_during_heater_burnout(self):
+        # Even while heater_burnout is active, a +4.5 C sensor bias must be caught (F-3)
+        self.monitor.reset(initial_temp_C=22.0, initial_co2_ppm=1200.0)
+        obs: State = {
+            "gh.temp_C": 22.0,
+            "gh.co2_ppm": 1200.0,
+            "power.store_level": 50000.0,
+            "power.crop_draw": 200.0,
+            "power.heater_draw": 0.0,
+            "time.hour_of_day": 2.0,
+        }
+        self.monitor.update(obs, commands={"cmd.heater_W": 2000.0})
+        biased_obs = dict(obs, **{"gh.temp_C": self.monitor.thermal_est.lag_temp_C + 4.5})
+        diag = self.monitor.update(biased_obs, commands={"cmd.heater_W": 2000.0})
+        self.assertIn("heater_burnout", diag["actuator_faults"])
+        self.assertIn("high_bias_or_drift", diag["temp_faults"])
+        self.assertEqual(diag["temp_trusted"], "model")
+
+    def test_lamp_efficiency_drop_does_not_blame_temp_sensor(self):
+        # If LightingActuatorLayer slashes crop_draw after commands were issued, replaying
+        # measured power.crop_draw prevents misblaming the healthy temperature sensor.
+        self.monitor.reset(initial_temp_C=22.0, initial_co2_ppm=1200.0)
+        truth_thermal = ThermalEstimator(initial_temp_C=22.0)
+        obs0: State = {
+            "gh.temp_C": 22.0,
+            "gh.co2_ppm": 1200.0,
+            "power.store_level": 50000.0,
+            "power.crop_draw": 2000.0,
+            "power.heater_draw": 0.0,
+            "time.hour_of_day": 12.0,
+        }
+        self.monitor.update(obs0, commands={"cmd.heater_W": 0.0, "cmd.crop_power_W": 2000.0})
+        for tick in range(1, 20):
+            hour = (12.0 + tick) % truth_thermal.MARS_SOL_HOURS
+            # Actual lamp power unexpectedly drops to 500 W (25% efficiency) despite 2000 W command
+            truth_thermal.step(hour=hour, crop_power_W=500.0, heater_power_W=0.0)
+            obs_k: State = {
+                "gh.temp_C": truth_thermal.lag_temp_C,
+                "gh.co2_ppm": 1200.0,
+                "power.store_level": 50000.0,
+                "power.crop_draw": 500.0,
+                "power.heater_draw": 0.0,
+                "time.hour_of_day": hour,
+            }
+            diag = self.monitor.update(obs_k, commands={"cmd.heater_W": 0.0, "cmd.crop_power_W": 2000.0})
+            self.assertEqual(diag["temp_faults"], [])
 
     def test_detects_co2_sensor_dropout(self):
         obs: State = {

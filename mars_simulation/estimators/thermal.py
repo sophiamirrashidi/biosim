@@ -317,6 +317,7 @@ class AtmosphereTemperatureMonitor:
         self._gas_measured = False
         self._p0_kPa: Optional[float] = None
         self._t0_K: Optional[float] = None
+        self._thermal_snap: Optional[Tuple[float, float, float, float, float, float]] = None
 
     def _check_stuck(
         self,
@@ -353,8 +354,29 @@ class AtmosphereTemperatureMonitor:
 
         # 1. Evaluate Actuator Health from last tick's command vs current tick's reported draw
         actuator_faults: List[str] = []
-        actual_heater_draw = float(obs.get("power.heater_draw", 0.0))
+        raw_heater_draw = obs.get("power.heater_draw")
+        raw_crop_draw = obs.get("power.crop_draw")
+        actual_heater_draw = float(raw_heater_draw or 0.0)
         actual_co2_injected = float(obs.get("co2.injected_mol", 0.0))
+
+        # Re-integrate the previous thermal step using measured actuator power when available so
+        # heater burnout and lamp efficiency faults never corrupt the temperature reference.
+        thermal_step_measured = False
+        if self._thermal_snap is not None and not self._first_update and (
+            raw_heater_draw is not None or raw_crop_draw is not None
+        ):
+            snap_t, snap_lag, snap_hour, snap_rad, snap_crop, snap_heater = self._thermal_snap
+            meas_heater = float(raw_heater_draw) if raw_heater_draw is not None else snap_heater
+            meas_crop = float(raw_crop_draw) if raw_crop_draw is not None else snap_crop
+            self.thermal_est.temp_C = snap_t
+            self.thermal_est.lag_temp_C = snap_lag
+            self.thermal_est.step(
+                hour=snap_hour,
+                crop_power_W=meas_crop,
+                heater_power_W=meas_heater,
+                radiator_frac=snap_rad,
+            )
+            thermal_step_measured = raw_heater_draw is not None
 
         if self._last_cmd_heater > 500.0 and power_store > 1000.0 and actual_heater_draw < 10.0:
             self._heater_unresponsive_count += 1
@@ -417,9 +439,9 @@ class AtmosphereTemperatureMonitor:
                 temp_sensor_healthy = False
 
             # The model's heater input was wrong this step (or the step the fault cleared), so its
-            # prediction is void. Restart it from the sensor, or it stays off for ~C/UA = 35 h and
-            # the CUSUM blames the healthy sensor once the heater is back.
-            if (actuator_faults or self._actuator_fault_last) and temp_sensor_healthy:
+            # prediction is void. When measured power wasn't available to replay the step, restart
+            # it from the sensor; otherwise the replayed thermal model remains exact even through burnout.
+            if not thermal_step_measured and (actuator_faults or self._actuator_fault_last) and temp_sensor_healthy:
                 # undo the sensor lag, s_k = s_{k-1} + alpha (T_k - s_{k-1}), so the restart isn't
                 # biased low while the cabin is reheating fast
                 true_now = float(sensed_temp)
@@ -433,8 +455,8 @@ class AtmosphereTemperatureMonitor:
 
             r_temp = sensed_temp - model_temp_sensor
 
-            # If heater failed physically, temperature naturally drops; don't misattribute to sensor bias
-            if "heater_burnout" not in actuator_faults and temp_sensor_healthy:
+            # Keep running temperature CUSUM during burnout whenever measured power replayed the model.
+            if (thermal_step_measured or "heater_burnout" not in actuator_faults) and temp_sensor_healthy:
                 self.temp_g_pos = max(0.0, self.temp_g_pos + r_temp - self.temp_k)
                 self.temp_g_neg = max(0.0, self.temp_g_neg - r_temp - self.temp_k)
 
@@ -463,7 +485,7 @@ class AtmosphereTemperatureMonitor:
             actuator_faults.append("thermal_envelope_breach")
 
         # Temperature Fusion (before CO2, which needs the cabin temperature)
-        if "heater_burnout" in actuator_faults and sensed_temp is not None:
+        if not thermal_step_measured and "heater_burnout" in actuator_faults and sensed_temp is not None:
             fused_temp = sensed_temp
             temp_trusted = "sensor"
         elif temp_sensor_healthy and sensed_temp is not None:
@@ -619,6 +641,14 @@ class AtmosphereTemperatureMonitor:
             effective_co2_inject = next_cmd_co2
 
         next_hour = (hour + 1.0) % self.thermal_est.MARS_SOL_HOURS
+        self._thermal_snap = (
+            self.thermal_est.temp_C,
+            self.thermal_est.lag_temp_C,
+            next_hour,
+            next_radiator,
+            next_cmd_crop,
+            effective_heater_power,
+        )
         self.thermal_est.step(hour=next_hour, crop_power_W=next_cmd_crop, heater_power_W=effective_heater_power,
                               radiator_frac=next_radiator)
         if not self._gas_measured:

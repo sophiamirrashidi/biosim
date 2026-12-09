@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 733" width="1600" height="733" font-family="Helvetica Neue, Arial, sans-serif">
+<defs>
+<marker id="arr-navy" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#1E293B"/></marker>
+<marker id="arr-red" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#DC2626"/></marker>
+<marker id="arr-blue" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#1D4ED8"/></marker>
+</defs>
+<rect width="1600" height="733" fill="#FFFFFF"/>
+<rect x="110" y="90" width="440" height="210" rx="18" fill="#F0FDF4" stroke="#15803D" stroke-width="3.2"/>
+<rect x="110" y="90" width="440" height="48" rx="18" fill="#166534"/>
+<rect x="110" y="122" width="440" height="16" fill="#166534"/>
+<text x="330" y="122" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">Physical Greenhouse Plant</text>
+<text x="330" y="176" text-anchor="middle" font-size="20" font-weight="600" fill="#0F172A">True State x_k is HIDDEN</text>
+<text x="330" y="212" text-anchor="middle" font-size="18" fill="#475569">x_{k+1} = f(x_k, u_{k-1}, w_k, f_act)</text>
+<rect x="135" y="240" width="390" height="36" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+<text x="330" y="264" text-anchor="middle" font-size="16" font-weight="700" fill="#166534">Disturbance w_k: Mars Day/Night &amp; Storms</text>
+<rect x="680" y="115" width="280" height="160" rx="16" fill="#FEF2F2" stroke="#DC2626" stroke-width="2.8"/>
+<text x="820" y="160" text-anchor="middle" font-size="21" font-weight="700" fill="#991B1B">Sensor Channel</text>
+<text x="820" y="196" text-anchor="middle" font-size="18" fill="#1E293B">0.5 h lag + noise</text>
+<text x="820" y="228" text-anchor="middle" font-size="17" font-weight="600" fill="#DC2626">+ Sensor Faults f_sens</text>
+<text x="820" y="256" text-anchor="middle" font-size="15.5" fill="#475569">(bias, drift, stuck, dropout)</text>
+<rect x="1080" y="115" width="410" height="160" rx="18" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3.2"/>
+<rect x="1080" y="115" width="410" height="46" rx="18" fill="#1D4ED8"/>
+<rect x="1080" y="145" width="410" height="16" fill="#1D4ED8"/>
+<text x="1285" y="146" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">Causal Policy  π</text>
+<text x="1285" y="196" text-anchor="middle" font-size="19" font-weight="600" fill="#0F172A">Maps y(0..k) → u(k)</text>
+<text x="1285" y="232" text-anchor="middle" font-size="17" fill="#475569">Must satisfy φ_hard for ALL faults</text>
+<text x="1285" y="258" text-anchor="middle" font-size="16" font-weight="700" fill="#1D4ED8">No future lookahead, no truth access</text>
+<rect x="520" y="385" width="560" height="155" rx="16" fill="#FFF7ED" stroke="#EA580C" stroke-width="2.8"/>
+<text x="800" y="428" text-anchor="middle" font-size="22" font-weight="700" fill="#9A3412">1-Hour Actuation Delay &amp; Actuator Faults</text>
+<text x="800" y="466" text-anchor="middle" font-size="19" fill="#1E293B">Command u(k) takes effect at step k+1</text>
+<text x="800" y="504" text-anchor="middle" font-size="17" font-weight="600" fill="#C2410C">Faults f_act: heater burnout, stuck CO2 valve, lamp drop, solar loss</text>
+<line x1="550" y1="195" x2="672" y2="195" stroke="#1E293B" stroke-width="3.2" marker-end="url(#arr-navy)"/>
+<text x="612" y="178" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">h(x_k)</text>
+<line x1="960" y1="195" x2="1072" y2="195" stroke="#1D4ED8" stroke-width="3.2" marker-end="url(#arr-blue)"/>
+<text x="1018" y="178" text-anchor="middle" font-size="18" font-weight="700" fill="#1D4ED8">y_k</text>
+<path d="M 1285 275 L 1285 462 L 1088 462" fill="none" stroke="#1D4ED8" stroke-width="3.2" marker-end="url(#arr-blue)"/>
+<text x="1336" y="385" text-anchor="middle" font-size="19" font-weight="700" fill="#1D4ED8">u(k)</text>
+<path d="M 520 462 L 330 462 L 330 308" fill="none" stroke="#DC2626" stroke-width="3.2" marker-end="url(#arr-red)"/>
+<text x="274" y="395" text-anchor="middle" font-size="18" font-weight="700" fill="#DC2626">u(k-1)</text>
+<rect x="95" y="592" width="335" height="96" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+<text x="263" y="628" text-anchor="middle" font-size="17.5" font-weight="700" fill="#0F172A">Discretization</text>
+<text x="263" y="662" text-anchor="middle" font-size="15.5" fill="#475569">1 h BioSim ZOH  (τ = 35.1 h ≫ 1 h)</text>
+<rect x="453" y="592" width="335" height="96" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+<text x="621" y="628" text-anchor="middle" font-size="17.5" font-weight="700" fill="#0F172A">Known Physics</text>
+<text x="621" y="662" text-anchor="middle" font-size="15.5" fill="#475569">Known C_th, UA; idealized 0 W radiator</text>
+<rect x="811" y="592" width="335" height="96" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+<text x="979" y="628" text-anchor="middle" font-size="17.5" font-weight="700" fill="#0F172A">Fault Scope</text>
+<text x="979" y="662" text-anchor="middle" font-size="15.5" fill="#475569">1–2 concurrent faults above noise floor</text>
+<rect x="1169" y="592" width="335" height="96" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+<text x="1337" y="628" text-anchor="middle" font-size="17.5" font-weight="700" fill="#0F172A">Hardware Layer</text>
+<text x="1337" y="662" text-anchor="middle" font-size="15.5" fill="#475569">Sub-second electrical relays offloaded</text>
+</svg>

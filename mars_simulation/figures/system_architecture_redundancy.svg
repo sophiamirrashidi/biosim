@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/>
+    </marker>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="900" fill="#f8fafc"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1600" height="76" fill="#0f172a"/>
+  <text x="40" y="36" fill="#ffffff" font-size="25" font-weight="700">Mars Greenhouse CPS Architecture &amp; Multi-Layer Redundancy</text>
+  <text x="40" y="61" fill="#cbd5e1" font-size="15">Hourly Closed Loop (Δt = 1 h) Separating Ground Truth from Observations with Analytical, Structural, and Simplex Redundancies</text>
+
+  <!-- Legend Pills in Header -->
+  <rect x="1030" y="20" width="170" height="34" rx="6" fill="#1d4ed8"/>
+  <text x="1115" y="42" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Layer 1: Analytical</text>
+  <rect x="1212" y="20" width="170" height="34" rx="6" fill="#b45309"/>
+  <text x="1297" y="42" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Layer 2: Structural</text>
+  <rect x="1394" y="20" width="170" height="34" rx="6" fill="#b91c1c"/>
+  <text x="1479" y="42" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">Layer 3: Simplex / CBF</text>
+
+  <!-- ================= ROW 1: PLANT -> SENSORS -> ANALYTICAL MONITORS ================= -->
+
+  <!-- Box 1: Physical Plant -->
+  <rect x="40" y="100" width="330" height="175" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="40" y="100" width="330" height="36" rx="10" fill="#334155"/>
+  <rect x="40" y="124" width="330" height="12" fill="#334155"/>
+  <text x="205" y="124" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">Physical Plant (Ground Truth)</text>
+  <text x="58" y="160" fill="#0f172a" font-size="14" font-weight="700">BioSim 2.0.0 (Java REST) + Thermal ODE</text>
+  <text x="58" y="182" fill="#334155" font-size="13">• Crop biology, water stores, O₂/CO₂, 200 kWh grid</text>
+  <text x="58" y="202" fill="#334155" font-size="13">• C·dT/dt = 0.9 P_lamp + P_heat − (UA+u·UA_rad)ΔT</text>
+  <text x="58" y="222" fill="#334155" font-size="13">• Mars Sol (24.65 h): T_ext ∈ [−120.2, +19.9] °C</text>
+  <rect x="58" y="236" width="294" height="26" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="205" y="253" fill="#475569" font-size="11" font-weight="600" text-anchor="middle">TRUTH_ONLY stripped: gh.temp_truth_C, reservoir_L</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="370" y1="187" x2="424" y2="187" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="397" y="177" fill="#334155" font-size="12" font-weight="700" text-anchor="middle">truth</text>
+
+  <!-- Box 2: Sensor & Fault Layer -->
+  <rect x="428" y="100" width="330" height="175" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="428" y="100" width="330" height="36" rx="10" fill="#475569"/>
+  <rect x="428" y="124" width="330" height="12" fill="#475569"/>
+  <text x="593" y="124" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">Sensor Physics &amp; Fault Layer</text>
+  <text x="446" y="160" fill="#0f172a" font-size="14" font-weight="700">Atmosphere, Root-Zone &amp; PAR Sensors</text>
+  <text x="446" y="182" fill="#334155" font-size="13">• First-order temp lag (τ = 0.5 h), baseline noise</text>
+  <text x="446" y="202" fill="#334155" font-size="13">• NDIR CO₂ thermal cross-sensitivity (+5 ppm/°C)</text>
+  <text x="446" y="222" fill="#334155" font-size="13">• Root-zone sump (σ=0.1 L) &amp; PAR (σ=1.5 µmol/m²/s)</text>
+  <rect x="446" y="236" width="294" height="26" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="593" y="253" fill="#991b1b" font-size="12" font-weight="600" text-anchor="middle">Faults: bias, drift, stuck, dropout, extra noise</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="758" y1="187" x2="812" y2="187" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="785" y="177" fill="#334155" font-size="12" font-weight="700" text-anchor="middle">y(k)</text>
+
+  <!-- Box 3: Analytical Redundancy (Monitors & Estimators) -->
+  <rect x="816" y="100" width="744" height="175" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="816" y="100" width="744" height="36" rx="10" fill="#1d4ed8"/>
+  <rect x="816" y="124" width="744" height="12" fill="#1d4ed8"/>
+  <text x="1188" y="124" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">REDUNDANCY LAYER 1 — Analytical Redundancy (Model-Based Monitors &amp; CUSUM Fusion)</text>
+
+  <!-- 4 Mini Cards inside Box 3 -->
+  <rect x="832" y="148" width="172" height="114" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="918" y="168" fill="#1e3a8a" font-size="13" font-weight="700" text-anchor="middle">Thermal &amp; Heater</text>
+  <text x="842" y="187" fill="#334155" font-size="11.5">• ThermalEst vs gh.temp</text>
+  <text x="842" y="204" fill="#334155" font-size="11.5">• heater_draw vs cmd</text>
+  <text x="842" y="221" fill="#334155" font-size="11.5">  (burnout, ≥5% loss)</text>
+  <text x="842" y="242" fill="#1d4ed8" font-size="11.5" font-weight="700">→ fused_temp_C</text>
+
+  <rect x="1012" y="148" width="172" height="114" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="1098" y="168" fill="#1e3a8a" font-size="13" font-weight="700" text-anchor="middle">CO₂ &amp; Slow Air</text>
+  <text x="1022" y="187" fill="#334155" font-size="11.5">• GasEst (P/T) vs CO₂</text>
+  <text x="1022" y="204" fill="#334155" font-size="11.5">• injected vs cmd</text>
+  <text x="1022" y="221" fill="#334155" font-size="11.5">• SlowChannel (O₂, P)</text>
+  <text x="1022" y="242" fill="#1d4ed8" font-size="11.5" font-weight="700">→ fused_co2_ppm</text>
+
+  <rect x="1192" y="148" width="172" height="114" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="1278" y="168" fill="#1e3a8a" font-size="13" font-weight="700" text-anchor="middle">Water &amp; Root Zone</text>
+  <text x="1202" y="187" fill="#334155" font-size="11.5">• ReservoirEst (vapor</text>
+  <text x="1202" y="204" fill="#334155" font-size="11.5">  + 0.61 L/mol CO₂)</text>
+  <text x="1202" y="221" fill="#334155" font-size="11.5">• Mutual sensor check</text>
+  <text x="1202" y="242" fill="#1d4ed8" font-size="11.5" font-weight="700">→ rz.level_L, rz.faults</text>
+
+  <rect x="1372" y="148" width="172" height="114" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="1458" y="168" fill="#1e3a8a" font-size="13" font-weight="700" text-anchor="middle">Lamp &amp; PAR</text>
+  <text x="1382" y="187" fill="#334155" font-size="11.5">• crop_draw vs asked W</text>
+  <text x="1382" y="204" fill="#334155" font-size="11.5">• ppf_delivered vs</text>
+  <text x="1382" y="221" fill="#334155" font-size="11.5">  expected_ppf(draw)</text>
+  <text x="1382" y="242" fill="#1d4ed8" font-size="11.5" font-weight="700">→ lamp vs PAR fault</text>
+
+  <!-- Arrow Down from Monitors to Controllers (routed cleanly via corridor y=296) -->
+  <path d="M 1188 275 L 1188 298 L 240 298 L 240 322" fill="none" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="720" y="293" fill="#1e3a8a" font-size="12" font-weight="700" text-anchor="middle">obs + fused estimates + fault flags (temp_faults, co2_faults, o2_faults, pressure_faults, rz.faults, actuator_faults)</text>
+
+  <!-- ================= ROW 2: CONTROLLERS -> STRUCTURAL -> SIMPLEX ================= -->
+
+  <!-- Box 4: Nominal Controllers -->
+  <rect x="40" y="326" width="400" height="278" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="40" y="326" width="400" height="36" rx="10" fill="#0f766e"/>
+  <rect x="40" y="350" width="400" height="12" fill="#0f766e"/>
+  <text x="240" y="350" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">Nominal Performance Controllers</text>
+
+  <text x="58" y="384" fill="#0f172a" font-size="13.5" font-weight="700">1. HVACTemperatureController</text>
+  <text x="68" y="403" fill="#334155" font-size="12">FF + PI (22 °C) on fused_temp_C; P-only radiator</text>
+  <text x="68" y="419" fill="#334155" font-size="12">(&gt;23.5 °C; raises to 29 °C in storm mode)</text>
+
+  <text x="58" y="445" fill="#0f172a" font-size="13.5" font-weight="700">2. IrrigationController + RootZoneMonitor</text>
+  <text x="68" y="464" fill="#334155" font-size="12">Holds 24 h uptake buffer (≥5 L) + runs recycler</text>
+
+  <text x="58" y="490" fill="#0f172a" font-size="13.5" font-weight="700">3. LightingController (v2)</text>
+  <text x="68" y="509" fill="#334155" font-size="12">Age-aware dimming (48/96/168 h) while heater idle;</text>
+  <text x="68" y="525" fill="#334155" font-size="12">1/r lamp power compensation (≤1.5×)</text>
+
+  <text x="58" y="551" fill="#0f172a" font-size="13.5" font-weight="700">4. CO₂ Setpoint Hold</text>
+  <text x="68" y="570" fill="#334155" font-size="12">Proportional injection toward 1200 ppm</text>
+  <text x="58" y="592" fill="#0f766e" font-size="11.5" font-weight="700">Uncertified performance policy → proposes u_perf</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="440" y1="465" x2="488" y2="465" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="464" y="454" fill="#334155" font-size="12" font-weight="700" text-anchor="middle">u_perf</text>
+
+  <!-- Box 5: Structural & Resource Redundancy -->
+  <rect x="492" y="326" width="320" height="278" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="492" y="326" width="320" height="36" rx="10" fill="#b45309"/>
+  <rect x="492" y="350" width="320" height="12" fill="#b45309"/>
+  <text x="652" y="350" fill="#ffffff" font-size="15.5" font-weight="700" text-anchor="middle">LAYER 2 — Structural &amp; Power</text>
+
+  <rect x="508" y="376" width="288" height="100" rx="6" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="652" y="396" fill="#92400e" font-size="13" font-weight="700" text-anchor="middle">PowerBudgetSupervisor</text>
+  <text x="518" y="416" fill="#334155" font-size="12">• Protects 5 kWh battery reserve</text>
+  <text x="518" y="434" fill="#334155" font-size="12">• Strict priority allocation:</text>
+  <text x="518" y="452" fill="#92400e" font-size="12" font-weight="700">  1. Heater → 2. Lamps → 3. Recycler</text>
+  <text x="518" y="468" fill="#64748b" font-size="11">  (Storm survival sheds non-heat first)</text>
+
+  <rect x="508" y="488" width="288" height="102" rx="6" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="652" y="508" fill="#92400e" font-size="13" font-weight="700" text-anchor="middle">SensorGuard (Model-Free Gate)</text>
+  <text x="518" y="527" fill="#334155" font-size="12">• 5 checks: numeric/finite, range,</text>
+  <text x="518" y="544" fill="#334155" font-size="12">  |Δy| ≤ max_step·gap, flags, staleness</text>
+  <text x="518" y="562" fill="#334155" font-size="12">• Independent backstop to Layer 1</text>
+  <text x="518" y="579" fill="#92400e" font-size="11.5" font-weight="700">  Maintains Last-Known-Good (LKG)</text>
+
+  <!-- Arrow 5 -> 6 -->
+  <line x1="812" y1="465" x2="860" y2="465" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+  <text x="836" y="452" fill="#b91c1c" font-size="10.5" font-weight="700" text-anchor="middle">u, health</text>
+
+  <!-- Box 6: Layer 3 Functional & Hardware Simplex -->
+  <rect x="864" y="326" width="696" height="278" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="864" y="326" width="696" height="36" rx="10" fill="#b91c1c"/>
+  <rect x="864" y="350" width="696" height="12" fill="#b91c1c"/>
+  <text x="1212" y="350" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">REDUNDANCY LAYER 3 — Functional &amp; Simplex Fail-Safe (FailSafeSupervisor)</text>
+
+  <!-- Mode Automaton Strip -->
+  <rect x="880" y="374" width="664" height="58" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="892" y="393" fill="#991b1b" font-size="12.5" font-weight="700">4-Mode Non-Zeno Hybrid Automaton (immediate escalation; 6-tick dwell step-down):</text>
+  <rect x="895" y="402" width="110" height="22" rx="4" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="950" y="417" fill="#166534" font-size="11.5" font-weight="700" text-anchor="middle">NOMINAL</text>
+  <text x="1020" y="417" fill="#475569" font-size="13" font-weight="700">⇄</text>
+  <rect x="1035" y="402" width="150" height="22" rx="4" fill="#fef9c3" stroke="#ca8a04"/>
+  <text x="1110" y="417" fill="#854d0e" font-size="11.5" font-weight="700" text-anchor="middle">DEGRADED (P1)</text>
+  <text x="1200" y="417" font-size="13" fill="#475569" font-weight="700">⇄</text>
+  <rect x="1215" y="402" width="155" height="22" rx="4" fill="#ffedd5" stroke="#ea580c"/>
+  <text x="1292" y="417" fill="#9a3412" font-size="11.5" font-weight="700" text-anchor="middle">SAFE_HOLD (P3)</text>
+  <text x="1385" y="417" font-size="13" fill="#475569" font-weight="700">⇄</text>
+  <rect x="1400" y="402" width="130" height="22" rx="4" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="1465" y="417" fill="#991b1b" font-size="11.5" font-weight="700" text-anchor="middle">EMERGENCY (P4/5)</text>
+
+  <!-- 3 Redundancy Protocol Cards -->
+  <rect x="880" y="442" width="214" height="148" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="987" y="462" fill="#991b1b" font-size="13" font-weight="700" text-anchor="middle">Backup Heat Redundancy</text>
+  <text x="890" y="481" fill="#334155" font-size="11.5">• Dead heater → P4 turns</text>
+  <text x="890" y="497" fill="#334155" font-size="11.5">  crop LEDs (15.2 kW, 90%</text>
+  <text x="890" y="513" fill="#334155" font-size="11.5">  heat) into backup heater</text>
+  <text x="890" y="531" fill="#b91c1c" font-size="11.5" font-weight="700">• Discrete CBF: h = T − 16 °C</text>
+  <text x="890" y="547" fill="#334155" font-size="11.5">  γ=0.5, worst-case T_ext</text>
+  <text x="890" y="564" fill="#334155" font-size="11.5">• 600 W probe keeps burnout</text>
+  <text x="890" y="579" fill="#334155" font-size="11.5">  observable to monitor</text>
+
+  <rect x="1104" y="442" width="214" height="148" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="1211" y="462" fill="#991b1b" font-size="13" font-weight="700" text-anchor="middle">CO₂ &amp; Open-Loop Hold</text>
+  <text x="1114" y="481" fill="#334155" font-size="11.5">• P2: On untrusted CO₂/P,</text>
+  <text x="1114" y="497" fill="#334155" font-size="11.5">  inject exact crop uptake</text>
+  <text x="1114" y="513" fill="#334155" font-size="11.5">• Interlock: u_co2=0 ≥2000 ppm</text>
+  <text x="1114" y="531" fill="#b91c1c" font-size="11.5" font-weight="700">• HSR-01 (Hardware Valve):</text>
+  <text x="1114" y="547" fill="#334155" font-size="11.5">  allocated for stuck-open</text>
+  <text x="1114" y="564" fill="#334155" font-size="11.5">• P3: Clamp heat/radiator</text>
+  <text x="1114" y="579" fill="#334155" font-size="11.5">  within ±150 W of model FF</text>
+
+  <rect x="1328" y="442" width="216" height="148" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="1436" y="462" fill="#991b1b" font-size="13" font-weight="700" text-anchor="middle">Overheat &amp; Sanitize</text>
+  <text x="1338" y="481" fill="#334155" font-size="11.5">• P5: T_hat &gt; 30 °C opens</text>
+  <text x="1338" y="497" fill="#334155" font-size="11.5">  radiator 100%, heater 0 W,</text>
+  <text x="1338" y="513" fill="#334155" font-size="11.5">  caps lamps to sheddable Q</text>
+  <text x="1338" y="531" fill="#b91c1c" font-size="11.5" font-weight="700">• P6: Command Sanitizer</text>
+  <text x="1338" y="547" fill="#334155" font-size="11.5">  clips every u to COMMAND_KEYS</text>
+  <text x="1338" y="564" fill="#334155" font-size="11.5">  (NaN/inf → safe min)</text>
+  <text x="1338" y="579" fill="#334155" font-size="11.5">• Monitor steps w/ final u_safe</text>
+
+  <!-- ================= ROW 3: ACTUATION & REST <-> FORMAL VERIFICATION ================= -->
+
+  <!-- Arrow Down from FailSafe to Actuators -->
+  <path d="M 1212 604 L 1212 628 L 315 628 L 315 654" fill="none" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+  <text x="760" y="623" fill="#991b1b" font-size="12" font-weight="700" text-anchor="middle">certified commands u_safe(k)  (also steps MonitorInLoop prediction models)</text>
+
+  <!-- Box 7: Actuators & 1-Tick REST Delay -->
+  <rect x="40" y="658" width="550" height="192" rx="10" fill="#ffffff" stroke="#334155" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="40" y="658" width="550" height="36" rx="10" fill="#334155"/>
+  <rect x="40" y="682" width="550" height="12" fill="#334155"/>
+  <text x="315" y="682" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">Actuator Fault Layer &amp; 1-Tick REST Boundary</text>
+  <text x="58" y="718" fill="#0f172a" font-size="13.5" font-weight="700">AtmosphereActuatorLayer + LightingActuatorLayer</text>
+  <text x="58" y="738" fill="#334155" font-size="12.5">• Injects stuck (burnout 0 W, open valve 0.5 mol), efficiency (0.5–0.9),</text>
+  <text x="58" y="756" fill="#334155" font-size="12.5">  bias, and dropout faults before commands reach plant.apply()</text>
+  <text x="58" y="782" fill="#0f172a" font-size="13.5" font-weight="700">HTTP REST Boundary → BioSim + Thermal Model</text>
+  <text x="58" y="802" fill="#334155" font-size="12.5">• POST /consumers, /temperature, /tick</text>
+  <rect x="58" y="814" width="514" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="315" y="830" fill="#334155" font-size="12" font-weight="700" text-anchor="middle">Strict 1-tick actuation delay: u_applied(k) acts on plant state at tick k + 1</text>
+
+  <!-- Feedback Loop Arrow from Box 7 back up to Box 1 (left margin x=18) -->
+  <path d="M 40 754 L 18 754 L 18 187 L 36 187" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="12" y="470" fill="#334155" font-size="12" font-weight="700" transform="rotate(-90 12 470)" text-anchor="middle">applied u(k) → x(k+1)</text>
+
+  <!-- Arrow from TickLogger / Loop to Box 8 -->
+  <line x1="590" y1="754" x2="646" y2="754" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-purple)"/>
+  <text x="618" y="742" fill="#6d28d9" font-size="11.5" font-weight="700" text-anchor="middle">JSONL</text>
+
+  <!-- Box 8: Formal Verification & Falsification Engine -->
+  <rect x="650" y="658" width="910" height="192" rx="10" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="650" y="658" width="910" height="36" rx="10" fill="#6d28d9"/>
+  <rect x="650" y="682" width="910" height="12" fill="#6d28d9"/>
+  <text x="1105" y="682" fill="#ffffff" font-size="16" font-weight="700" text-anchor="middle">FORMAL ASSURANCE — STL Evaluation, Online Monitoring &amp; Falsification Loop</text>
+
+  <rect x="668" y="706" width="430" height="130" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="883" y="726" fill="#5b21b6" font-size="13.5" font-weight="700" text-anchor="middle">STL Quantitative Semantics (safety/stl.py, requirements.py)</text>
+  <text x="680" y="746" fill="#334155" font-size="12">• Scores ground-truth logs (SSR-01..30) with robustness ρ:</text>
+  <text x="680" y="764" fill="#334155" font-size="12">  System safety (7–32 °C, CO₂≤5000, O₂/P, E≥10 kWh, rz≥2 L)</text>
+  <text x="680" y="782" fill="#334155" font-size="12">  Timing &amp; liveness (d=1/4/6/24, T≥15 °C in 2 h held 6 h)</text>
+  <text x="680" y="800" fill="#334155" font-size="12">• OnlineMonitor gives prefix verdicts during execution</text>
+  <text x="680" y="822" fill="#6d28d9" font-size="12" font-weight="700">→ Missing reading = −∞ (unknown treated as unsafe)</text>
+
+  <rect x="1112" y="706" width="430" height="130" rx="6" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text x="1327" y="726" fill="#5b21b6" font-size="13.5" font-weight="700" text-anchor="middle">Automated Falsification (scripts/sensor_safety_check.py)</text>
+  <text x="1124" y="746" fill="#334155" font-size="12">• Random + stochastic local search minimizing min tanh(ρ)</text>
+  <text x="1124" y="764" fill="#334155" font-size="12">• 94 counterexamples without fail-safe → 0 on live BioSim</text>
+  <text x="1124" y="782" fill="#5b21b6" font-size="12" font-weight="700">• Discovered real design fixes:</text>
+  <text x="1124" y="800" fill="#334155" font-size="11.5">  HSR-01 (CO₂ valve), HSR-02 (0.95 heater ratio), 600 W probe,</text>
+  <text x="1124" y="818" fill="#334155" font-size="11.5">  SAFE_HOLD clamping, and open finding F-3 (bias during burnout)</text>
+
+  <!-- Footer -->
+  <text x="40" y="882" fill="#64748b" font-size="12">CSCI 513 (Autonomous Cyber-Physical Systems) — Mars Bioregenerative Greenhouse | Verification: 288 offline + 4 live pytest tests, live Docker BioSim demos &amp; falsification</text>
+</svg>

@@ -1,6 +1,6 @@
 {
  "globals": {
-  "myID": 47,
+  "myID": 5,
   "simulationIsPaused": true,
   "simulationStarted": true,
   "simulationEnded": false,
@@ -105,6 +105,26 @@
    "moduleType": "Injector",
    "consumers": [
     {
+     "type": "Power",
+     "rates": {
+      "maxFlowRates": [
+       5000.0
+      ],
+      "desiredFlowRates": [
+       0.0
+      ],
+      "actualFlowRates": [
+       0.0
+      ],
+      "initialFlowRates": [
+       0.0
+      ]
+     },
+     "connections": [
+      "Power_Store"
+     ]
+    },
+    {
      "type": "GreyWater",
      "rates": {
       "maxFlowRates": [],
@@ -213,26 +233,6 @@
       "initialFlowRates": []
      },
      "connections": []
-    },
-    {
-     "type": "Power",
-     "rates": {
-      "maxFlowRates": [
-       5000.0
-      ],
-      "desiredFlowRates": [
-       0.0
-      ],
-      "actualFlowRates": [
-       0.0
-      ],
-      "initialFlowRates": [
-       0.0
-      ]
-     },
-     "connections": [
-      "Power_Store"
-     ]
     },
     {
      "type": "DirtyWater",
@@ -267,27 +267,7 @@
      ]
     },
     {
-     "type": "PotableWater",
-     "rates": {
-      "maxFlowRates": [],
-      "desiredFlowRates": [],
-      "actualFlowRates": [],
-      "initialFlowRates": []
-     },
-     "connections": []
-    },
-    {
      "type": "GreyWater",
-     "rates": {
-      "maxFlowRates": [],
-      "desiredFlowRates": [],
-      "actualFlowRates": [],
-      "initialFlowRates": []
-     },
-     "connections": []
-    },
-    {
-     "type": "DirtyWater",
      "rates": {
       "maxFlowRates": [],
       "desiredFlowRates": [],
@@ -385,6 +365,26 @@
       "initialFlowRates": []
      },
      "connections": []
+    },
+    {
+     "type": "PotableWater",
+     "rates": {
+      "maxFlowRates": [],
+      "desiredFlowRates": [],
+      "actualFlowRates": [],
+      "initialFlowRates": []
+     },
+     "connections": []
+    },
+    {
+     "type": "DirtyWater",
+     "rates": {
+      "maxFlowRates": [],
+      "desiredFlowRates": [],
+      "actualFlowRates": [],
+      "initialFlowRates": []
+     },
+     "connections": []
     }
    ],
    "malfunctions": []
@@ -393,6 +393,26 @@
    "moduleName": "Lettuce_Bed",
    "moduleType": "BiomassPS",
    "consumers": [
+    {
+     "type": "Power",
+     "rates": {
+      "maxFlowRates": [
+       20000.0
+      ],
+      "desiredFlowRates": [
+       729.0
+      ],
+      "actualFlowRates": [
+       0.0
+      ],
+      "initialFlowRates": [
+       729.0
+      ]
+     },
+     "connections": [
+      "Power_Store"
+     ]
+    },
     {
      "type": "GreyWater",
      "rates": {
@@ -452,49 +472,9 @@
      "connections": [
       "Potable_Water_Store"
      ]
-    },
-    {
-     "type": "Power",
-     "rates": {
-      "maxFlowRates": [
-       20000.0
-      ],
-      "desiredFlowRates": [
-       729.0
-      ],
-      "actualFlowRates": [
-       0.0
-      ],
-      "initialFlowRates": [
-       729.0
-      ]
-     },
-     "connections": [
-      "Power_Store"
-     ]
     }
    ],
    "producers": [
-    {
-     "type": "DirtyWater",
-     "rates": {
-      "maxFlowRates": [
-       100.0
-      ],
-      "desiredFlowRates": [
-       100.0
-      ],
-      "actualFlowRates": [
-       0.0
-      ],
-      "initialFlowRates": [
-       100.0
-      ]
-     },
-     "connections": [
-      "Dirty_Water_Store"
-     ]
-    },
     {
      "type": "Air",
      "rates": {
@@ -533,6 +513,26 @@
      },
      "connections": [
       "Biomass_Store"
+     ]
+    },
+    {
+     "type": "DirtyWater",
+     "rates": {
+      "maxFlowRates": [
+       100.0
+      ],
+      "desiredFlowRates": [
+       100.0
+      ],
+      "actualFlowRates": [
+       0.0
+      ],
+      "initialFlowRates": [
+       100.0
+      ]
+     },
+     "connections": [
+      "Dirty_Water_Store"
      ]
     }
    ],
@@ -619,26 +619,6 @@
    "moduleType": "WaterRSLinear",
    "consumers": [
     {
-     "type": "GreyWater",
-     "rates": {
-      "maxFlowRates": [
-       10.0
-      ],
-      "desiredFlowRates": [
-       0.0
-      ],
-      "actualFlowRates": [
-       0.0
-      ],
-      "initialFlowRates": [
-       0.0
-      ]
-     },
-     "connections": [
-      "Grey_Water_Store"
-     ]
-    },
-    {
      "type": "Power",
      "rates": {
       "maxFlowRates": [
@@ -656,6 +636,26 @@
      },
      "connections": [
       "Power_Store"
+     ]
+    },
+    {
+     "type": "GreyWater",
+     "rates": {
+      "maxFlowRates": [
+       10.0
+      ],
+      "desiredFlowRates": [
+       0.0
+      ],
+      "actualFlowRates": [
+       0.0
+      ],
+      "initialFlowRates": [
+       0.0
+      ]
+     },
+     "connections": [
+      "Grey_Water_Store"
      ]
     },
     {
@@ -745,6 +745,16 @@
    "moduleName": "CO2_Injector",
    "moduleType": "Injector",
    "consumers": [
+    {
+     "type": "Power",
+     "rates": {
+      "maxFlowRates": [],
+      "desiredFlowRates": [],
+      "actualFlowRates": [],
+      "initialFlowRates": []
+     },
+     "connections": []
+    },
     {
      "type": "GreyWater",
      "rates": {
@@ -866,16 +876,6 @@
      "connections": []
     },
     {
-     "type": "Power",
-     "rates": {
-      "maxFlowRates": [],
-      "desiredFlowRates": [],
-      "actualFlowRates": [],
-      "initialFlowRates": []
-     },
-     "connections": []
-    },
-    {
      "type": "DirtyWater",
      "rates": {
       "maxFlowRates": [],
@@ -898,27 +898,7 @@
      "connections": []
     },
     {
-     "type": "PotableWater",
-     "rates": {
-      "maxFlowRates": [],
-      "desiredFlowRates": [],
-      "actualFlowRates": [],
-      "initialFlowRates": []
-     },
-     "connections": []
-    },
-    {
      "type": "GreyWater",
-     "rates": {
-      "maxFlowRates": [],
-      "desiredFlowRates": [],
-      "actualFlowRates": [],
-      "initialFlowRates": []
-     },
-     "connections": []
-    },
-    {
-     "type": "DirtyWater",
      "rates": {
       "maxFlowRates": [],
       "desiredFlowRates": [],
@@ -1019,6 +999,26 @@
     },
     {
      "type": "Water",
+     "rates": {
+      "maxFlowRates": [],
+      "desiredFlowRates": [],
+      "actualFlowRates": [],
+      "initialFlowRates": []
+     },
+     "connections": []
+    },
+    {
+     "type": "PotableWater",
+     "rates": {
+      "maxFlowRates": [],
+      "desiredFlowRates": [],
+      "actualFlowRates": [],
+      "initialFlowRates": []
+     },
+     "connections": []
+    },
+    {
+     "type": "DirtyWater",
      "rates": {
       "maxFlowRates": [],
       "desiredFlowRates": [],

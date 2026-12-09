@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Helvetica Neue, Arial, sans-serif">
+<rect width="1600" height="900" fill="#ffffff"/>
+<rect x="0" y="0" width="1600" height="68" fill="#0f172a"/>
+<text x="40" y="33" fill="#ffffff" font-size="23" font-weight="700">STL Falsification: Worst-Case Robustness Margins (Fail-Safe OFF vs. ON)</text>
+<text x="40" y="55" fill="#cbd5e1" font-size="14">100 fault schedules (80 random + 20 local hill-climbing, seed 1). Fail-safe eliminates 60 counterexamples down to 0.</text>
+<rect x="380" y="135" width="540.0" height="650" fill="#fef2f2" opacity="0.65"/>
+<rect x="920.0" y="135" width="550.0" height="650" fill="#f0fdf4" opacity="0.65"/>
+<line x1="920.0" y1="125" x2="920.0" y2="795" stroke="#0f172a" stroke-width="2.5"/>
+<text x="650.0" y="122" fill="#991b1b" font-size="15" font-weight="700" text-anchor="middle">VIOLATED (ρ &lt; 0) — 60 Counterexamples Found (OFF)</text>
+<text x="1195.0" y="122" fill="#166534" font-size="15" font-weight="700" text-anchor="middle">SATISFIED (ρ ≥ 0) — 0 Counterexamples Found (ON)</text>
+<text x="275" y="181.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-01 (Temp 7–32 °C)</text>
+<line x1="380" y1="211.0" x2="1470" y2="211.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="470.0" y="157.0" width="450.0" height="18" rx="3" fill="#dc2626"/>
+<text x="462.0" y="171.0" fill="#dc2626" font-size="12" font-weight="700" text-anchor="end">OFF: -16.54</text>
+<rect x="920.0" y="179.0" width="180.9" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1108.9" y="193.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +4.02</text>
+<text x="275" y="257.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-10 (Temp Detect)</text>
+<line x1="380" y1="287.0" x2="1470" y2="287.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="920.0" y="233.0" width="450.0" height="18" rx="3" fill="#94a3b8"/>
+<text x="1378.0" y="247.0" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="start">OFF: +1.00</text>
+<rect x="920.0" y="255.0" width="450.0" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1378.0" y="269.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +1.00</text>
+<text x="275" y="333.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-11 (CO2 Detect)</text>
+<line x1="380" y1="363.0" x2="1470" y2="363.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="920.0" y="309.0" width="450.0" height="18" rx="3" fill="#94a3b8"/>
+<text x="1378.0" y="323.0" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="start">OFF: +1.00</text>
+<rect x="920.0" y="331.0" width="450.0" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1378.0" y="345.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +1.00</text>
+<text x="275" y="409.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-21 (React ≤1 tick)</text>
+<line x1="380" y1="439.0" x2="1470" y2="439.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="920.0" y="385.0" width="4.0" height="18" rx="3" fill="#94a3b8"/>
+<text x="932.0" y="399.0" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="start">OFF: +0.00</text>
+<rect x="920.0" y="407.0" width="225.0" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1153.0" y="421.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +0.50</text>
+<text x="275" y="485.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-22 (CO2 Hold)</text>
+<line x1="380" y1="515.0" x2="1470" y2="515.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="470.0" y="461.0" width="450.0" height="18" rx="3" fill="#dc2626"/>
+<text x="462.0" y="475.0" fill="#dc2626" font-size="12" font-weight="700" text-anchor="end">OFF: -1.00</text>
+<rect x="920.0" y="483.0" width="4.0" height="18" rx="3" fill="#1d4ed8"/>
+<text x="932.0" y="497.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +0.00</text>
+<text x="275" y="561.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-23 (Heat Recov)</text>
+<line x1="380" y1="591.0" x2="1470" y2="591.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="875.0" y="537.0" width="45.0" height="18" rx="3" fill="#dc2626"/>
+<text x="867.0" y="551.0" fill="#dc2626" font-size="12" font-weight="700" text-anchor="end">OFF: -1.00</text>
+<rect x="920.0" y="559.0" width="181.8" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1109.8" y="573.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +4.04</text>
+<text x="275" y="637.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-24 (Cmd Bounds)</text>
+<line x1="380" y1="667.0" x2="1470" y2="667.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="920.0" y="613.0" width="450.0" height="18" rx="3" fill="#94a3b8"/>
+<text x="1378.0" y="627.0" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="start">OFF: +1.00</text>
+<rect x="920.0" y="635.0" width="450.0" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1378.0" y="649.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +1.00</text>
+<text x="275" y="713.0" fill="#0f172a" font-size="14" font-weight="700" text-anchor="end">SSR-25 (Return Nom)</text>
+<line x1="380" y1="743.0" x2="1470" y2="743.0" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="920.0" y="689.0" width="4.0" height="18" rx="3" fill="#94a3b8"/>
+<text x="932.0" y="703.0" fill="#94a3b8" font-size="12" font-weight="700" text-anchor="start">OFF: +0.00</text>
+<rect x="920.0" y="711.0" width="225.0" height="18" rx="3" fill="#1d4ed8"/>
+<text x="1153.0" y="725.0" fill="#1d4ed8" font-size="12" font-weight="700">ON: +0.50</text>
+<text x="890" y="835" fill="#0f172a" font-size="13.5" font-weight="700" text-anchor="middle">Normalized Worst-Case STL Robustness Margin (Seeds 1–4 + Live BioSim: 0 Counterexamples, Tightest SSR-01 +3.87 °C / +4.02 °C live)</text>
+<text x="890" y="862" fill="#64748b" font-size="12" text-anchor="middle">Residual hardware boundary: F-1 (HSR-01 stuck-open CO₂ valve → 16,873 ppm); software finding F-3 closed via measured heater_draw replay.</text>
+</svg>
