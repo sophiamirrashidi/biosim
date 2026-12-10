@@ -378,7 +378,7 @@ Full / 90\% / 75\% / 50\% light & 32.8 / 25.0 / 14.4 / 4.2 \\
 
 
 \paragraph{Safety scenarios and falsification.}
-We evaluated the integrated safety stack via requirements-based fault injection on \texttt{FakePlant} with the Python thermal and radiator models (each fault injected at tick 300 for $72\,\mathrm{h}$) and STL falsification across both \texttt{FakePlant} and live BioSim. Table~\ref{tab:safety_scenarios} compares six representative scenarios with and without \texttt{FailSafeSupervisor}. Without fail-safe supervision, heater burnout cooled the cabin to $-4.8\,^\circ\mathrm{C}$ (violating SSR-01 and SSR-23), and adding a simultaneous temperature dropout dropped the minimum to $-5.1\,^\circ\mathrm{C}$; with the fail-safe enabled, emergency lamp heating held cabin temperature between $20.5\,^\circ\mathrm{C}$ and $25.0\,^\circ\mathrm{C}$ and satisfied all applicable requirements. For atmospheric faults, $\mathrm{CO}_2$ dropout starved the unprotected crop to $0\,\mathrm{ppm}$ and $-400\,\mathrm{ppm}$ bias drove over-injection to $1589\,\mathrm{ppm}$, whereas Protocol~P2 held $\mathrm{CO}_2$ within $1164\text{--}1181\,\mathrm{ppm}$ via measured uptake replacement; under $+5\,\mathrm{kPa}$ pressure bias, SSR-22 failed without supervision and passed with SSR-13 cleanly with it. Note that \texttt{FakePlant} and live BioSim share the exact same \texttt{GreenhouseThermalModel} ($Q_{\mathrm{bio}} = 0$), which is why offline and live heater-burnout temperature bounds match.
+We evaluated the integrated safety stack via requirements-based fault injection on \texttt{FakePlant} with the Python thermal and radiator models (each fault injected at tick 300 for $72\,\mathrm{h}$) and STL falsification across both \texttt{FakePlant} and live BioSim. Table~\ref{tab:safety_scenarios} compares six representative scenarios with and without \texttt{FailSafeSupervisor}. Without fail-safe supervision, heater burnout---alone or paired with a simultaneous temperature dropout---cooled the cabin to $-4.8\,^\circ\mathrm{C}$ (violating SSR-01 and SSR-23); with the fail-safe enabled, emergency lamp heating held cabin temperature between $20.5\,^\circ\mathrm{C}$ and $25.0\,^\circ\mathrm{C}$ and satisfied all applicable requirements. For atmospheric faults, $\mathrm{CO}_2$ dropout starved the unprotected crop to $0\,\mathrm{ppm}$ and $-400\,\mathrm{ppm}$ bias drove over-injection to $1589\,\mathrm{ppm}$, whereas Protocol~P2 held $\mathrm{CO}_2$ within $1167\text{--}1181\,\mathrm{ppm}$ via measured uptake replacement; under $+5\,\mathrm{kPa}$ pressure bias, SSR-22 failed without supervision and passed with SSR-13 cleanly with it. Note that \texttt{FakePlant} and live BioSim share the exact same \texttt{GreenhouseThermalModel} ($Q_{\mathrm{bio}} = 0$), which is why offline and live heater-burnout temperature bounds match.
 
 \begin{table}[htbp]
     \centering
@@ -393,17 +393,17 @@ We evaluated the integrated safety stack via requirements-based fault injection 
         & $-4.8\text{--}27.7\,^\circ\mathrm{C}$
         & $20.5\text{--}25.0\,^\circ\mathrm{C}$ \\
         Heater burnout + temp dropout
-        & $-5.1\text{--}27.5\,^\circ\mathrm{C}$
+        & $-4.8\text{--}27.7\,^\circ\mathrm{C}$
         & $20.5\text{--}25.0\,^\circ\mathrm{C}$ \\
         Heater at $50\%$ output
         & $18.6\text{--}25.0\,^\circ\mathrm{C}$
         & $21.1\text{--}26.6\,^\circ\mathrm{C}$ \\
         $\mathrm{CO}_2$ sensor bias ($-400\,\mathrm{ppm}$)
         & Up to $1589\,\mathrm{ppm}$
-        & $1166\text{--}1181\,\mathrm{ppm}$ \\
+        & $1167\text{--}1181\,\mathrm{ppm}$ \\
         $\mathrm{CO}_2$ sensor dropout
         & Falls to $0\,\mathrm{ppm}$
-        & $1164\text{--}1181\,\mathrm{ppm}$ \\
+        & $1167\text{--}1181\,\mathrm{ppm}$ \\
         Pressure sensor bias ($+5\,\mathrm{kPa}$)
         & SSR-22 violated
         & SSR-13, SSR-22 pass \\
