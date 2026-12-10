@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.9)  10 DEC 2026 02:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.9)  10 DEC 2026 03:42
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -308,24 +308,24 @@ File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 (./report.aux)
 \openout1 = `report.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 24.
+LaTeX Font Info:    ... okay on input line 24.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -383,19 +383,19 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring OFF on input line 31.
+Package hyperref Info: Link coloring OFF on input line 24.
 
 (./report.out) (./report.out)
 \@outlinefile=\write3
 \openout3 = `report.out'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 33.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 26.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 33.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 26.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -406,96 +406,73 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 al/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}{/usr/local
 /texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [2] [3] [4
 ] [5]
-[6] [7]
-<figures/architecture_loop.png, id=240, 2409.0pt x 1606.0pt>
+[6]
+<figures/architecture_loop.png, id=233, 2409.0pt x 1606.0pt>
 File: figures/architecture_loop.png Graphic file (type png)
 <use figures/architecture_loop.png>
-Package pdftex.def Info: figures/architecture_loop.png  used on input line 443.
+Package pdftex.def Info: figures/architecture_loop.png  used on input line 338.
 
 (pdftex.def)             Requested size: 469.75502pt x 313.1565pt.
- [8 <./figures/architecture_loop.png>]
-Underfull \hbox (badness 2435) in paragraph at lines 490--491
+ [7] [8 <./figures/architecture_loop.png>]
+Underfull \hbox (badness 2435) in paragraph at lines 385--386
  []\T1/cmr/bx/n/10.95 Nominal heat-ing con-trol.[] \T1/cmr/m/n/10.95 Cabin tem-
 per-a-ture con-trol (\T1/cmtt/m/n/10.95 HVACTemperatureController \T1/cmr/m/n/1
 0.95 in
  []
 
-[9]
-Overfull \hbox (69.88737pt too wide) in paragraph at lines 536--537
- []\T1/cmr/bx/n/10.95 Thermal and CO$[]$ resid-ual mon-i-tor-ing.[] \T1/cmr/m/n
-/10.95 In-side \T1/cmtt/m/n/10.95 AtmosphereTemperatureMonitor \T1/cmr/m/n/10.9
-5 (\T1/cmtt/m/n/10.95 estimators/thermal.py\T1/cmr/m/n/10.95 ),
+
+Overfull \hbox (5.49281pt too wide) in paragraph at lines 393--399
+ []\T1/cmr/bx/n/10.95 Radiator cool-ing and storm mode.[] \T1/cmr/m/n/10.95 The
+ ra-di-a-tor lou-ver com-mand $\OML/cmm/m/it/10.95 u[] \OT1/cmr/m/n/10.95 = [] 
+\OMS/cmsy/m/n/10.95 2
  []
 
-[10] [11] [12] [13]
+[9] [10] [11] [12]
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 759.
- [14] [15]
-Overfull \hbox (2.65836pt too wide) in paragraph at lines 838--841
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 552.
+ [13] [14]
+Overfull \hbox (2.65836pt too wide) in paragraph at lines 600--601
 \T1/cmr/m/n/10.95 To co-or-di-nate com-pet-ing elec-tri-cal de-mands, we im-ple
 -mented a cen-tral-ized \T1/cmtt/m/n/10.95 PowerBudgetSupervisor\T1/cmr/m/n/10.
 95 .
  []
 
-[16]
-<figures/fig6_temperature_yield_sweep.png, id=338, 2409.0pt x 1355.0625pt>
+[15]
+<figures/fig6_temperature_yield_sweep.png, id=327, 2409.0pt x 1355.0625pt>
 File: figures/fig6_temperature_yield_sweep.png Graphic file (type png)
 <use figures/fig6_temperature_yield_sweep.png>
 Package pdftex.def Info: figures/fig6_temperature_yield_sweep.png  used on inpu
-t line 895.
+t line 627.
 (pdftex.def)             Requested size: 432.17375pt x 243.09435pt.
- [17 <./figures/fig6_temperature_yield_sweep.png>] [18] [19] [20] [21]
-[22] [23] [24] [25]
-Overfull \hbox (31.96913pt too wide) in paragraph at lines 1672--1681
-\T1/cmtt/m/n/10.95 light_experiment.py --reps 2\T1/cmr/m/n/10.95 , and \T1/cmtt
-/m/n/10.95 final_demo.py\T1/cmr/m/n/10.95 . The fal-si-fi-ca-tion runs are \T1/
-cmtt/m/n/10.95 sensor_safety_check.py
- []
-
-[26] [27]
-<figures/fig2_sensor_fusion_rejection.png, id=458, 2409.0pt x 1355.0625pt>
+ [16 <./figures/fig6_temperature_yield_sweep.png>] [17] [18] [19] [20]
+[21] [22] [23]
+<figures/fig2_sensor_fusion_rejection.png, id=416, 2409.0pt x 1355.0625pt>
 File: figures/fig2_sensor_fusion_rejection.png Graphic file (type png)
 <use figures/fig2_sensor_fusion_rejection.png>
 Package pdftex.def Info: figures/fig2_sensor_fusion_rejection.png  used on inpu
-t line 1758.
+t line 1021.
 (pdftex.def)             Requested size: 432.17375pt x 243.09435pt.
-<figures/fig8_cusum_drift_and_bias.png, id=459, 2409.0pt x 1355.0625pt>
+<figures/fig8_cusum_drift_and_bias.png, id=417, 2409.0pt x 1355.0625pt>
 File: figures/fig8_cusum_drift_and_bias.png Graphic file (type png)
 <use figures/fig8_cusum_drift_and_bias.png>
 Package pdftex.def Info: figures/fig8_cusum_drift_and_bias.png  used on input l
-ine 1765.
+ine 1028.
 (pdftex.def)             Requested size: 432.17375pt x 243.09435pt.
- [28 <./figures/fig2_sensor_fusion_rejection.png>] [29 <./figures/fig8_cusum_dr
-ift_and_bias.png>] [30] [31]
-<figures/failsafe_demo.png, id=500, 684.5575pt x 260.975pt>
+ [24 <./figures/fig2_sensor_fusion_rejection.png>] [25 <./figures/fig8_cusum_dr
+ift_and_bias.png>] [26]
+<figures/failsafe_demo.png, id=453, 684.5575pt x 260.975pt>
 File: figures/failsafe_demo.png Graphic file (type png)
 <use figures/failsafe_demo.png>
-Package pdftex.def Info: figures/failsafe_demo.png  used on input line 2052.
+Package pdftex.def Info: figures/failsafe_demo.png  used on input line 1189.
 (pdftex.def)             Requested size: 446.26582pt x 170.13348pt.
- [32 <./figures/failsafe_demo.png>]
-[33] [34] [35] [36] [37]
-Underfull \hbox (badness 1394) in paragraph at lines 2489--2490
+ [27] [28 <./figures/failsafe_demo.png>]
+[29] [30]
+Underfull \hbox (badness 1394) in paragraph at lines 1275--1276
 []\T1/cmr/m/n/10.95 Apogee In-stru-ments, ``SQ-500 Full-Spectrum Quan-tum Sen-s
 or: Spec-i-fi-ca-tions,'' prod-uct
  []
 
-
-Underfull \hbox (badness 1248) in paragraph at lines 2518--2521
-| \T1/cmr/m/n/10.95 The fol-low-ing ta-bles sum-ma-rize the 17 ex-e-cutable saf
-ety re-quire-ments im-ple-mented in
- []
-
-[38]
-Underfull \hbox (badness 2042) in paragraph at lines 2670--2671
-[]\T1/cmr/m/n/10 Recover tem-per-a-ture within
- []
-
-[39]
-Underfull \hbox (badness 1448) in paragraph at lines 2727--2729
-[]\T1/cmr/m/n/10 Independent, nor-mally closed CO$[]$
- []
-
-[40] (./report.aux)
+[31] [32] [33] (./report.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -504,13 +481,13 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: 57304BC12B58105FCAFC3B5621B178C1;5678.
  ) 
 Here is how much of TeX's memory you used:
- 10842 strings out of 467525
- 162453 string characters out of 5418983
- 586739 words of memory out of 5000000
- 39360 multiletter control sequences out of 15000+600000
- 651608 words of font info for 104 fonts, out of 8000000 for 9000
+ 10805 strings out of 467525
+ 162076 string characters out of 5418983
+ 586906 words of memory out of 5000000
+ 39361 multiletter control sequences out of 15000+600000
+ 652376 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,19n,79p,1777b,516s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,14n,79p,1777b,559s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><
@@ -541,10 +518,10 @@ pe1/public/cm-super/sfrm1728.pfb></usr/local/texlive/2026/texmf-dist/fonts/type
 1/public/cm-super/sfti1095.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/
 public/cm-super/sftt1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pu
 blic/cm-super/sftt1095.pfb>
-Output written on report.pdf (40 pages, 1421231 bytes).
+Output written on report.pdf (33 pages, 1403186 bytes).
 PDF statistics:
- 754 PDF objects out of 1000 (max. 8388607)
- 634 compressed objects within 7 object streams
- 250 named destinations out of 1000 (max. 500000)
+ 689 PDF objects out of 1000 (max. 8388607)
+ 577 compressed objects within 6 object streams
+ 211 named destinations out of 1000 (max. 500000)
  282 words of extra memory for PDF output out of 10000 (max. 10000000)
 

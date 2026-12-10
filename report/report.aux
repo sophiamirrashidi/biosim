@@ -18,24 +18,25 @@
 \@writefile{toc}{\contentsline {paragraph}{Lumped thermal model.}{4}{section*.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Signal Temporal Logic and robustness.}{4}{section*.7}\protected@file@percent }
 \citation{page1954}
-\@writefile{toc}{\contentsline {paragraph}{Control barrier functions and hybrid automata.}{5}{section*.8}\protected@file@percent }
 \citation{biosim}
 \citation{biosimmanual}
 \citation{biosimmanual}
+\@writefile{toc}{\contentsline {paragraph}{Control barrier functions and hybrid automata.}{5}{section*.8}\protected@file@percent }
+\newlabel{sec:background_cusum}{{2.1}{5}{Residual-based fault detection}{section*.9}{}}
+\@writefile{toc}{\contentsline {paragraph}{Residual-based fault detection.}{5}{section*.9}\protected@file@percent }
 \citation{bbsimplex}
 \citation{donze2010breach}
-\@writefile{toc}{\contentsline {paragraph}{Residual-based fault detection.}{6}{section*.9}\protected@file@percent }
+\citation{annpureddy2011staliro}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Prior Approaches}{6}{subsection.2.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Life-support simulation.}{6}{section*.10}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Runtime assurance.}{6}{section*.11}\protected@file@percent }
-\citation{annpureddy2011staliro}
-\@writefile{toc}{\contentsline {paragraph}{Temporal logic falsification tools.}{7}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Temporal logic falsification tools.}{6}{section*.12}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3}Solution Overview}{7}{section.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}System Architecture}{7}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Assumptions and Constraints}{7}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Plant.}{7}{section*.13}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces System architecture. The loop runs once per simulated hour. Controllers see only sensed values and fused estimates, never the true state, which is logged and used only to score runs against the STL requirements.}}{8}{figure.1}\protected@file@percent }
 \newlabel{fig:architecture}{{1}{8}{System architecture. The loop runs once per simulated hour. Controllers see only sensed values and fused estimates, never the true state, which is logged and used only to score runs against the STL requirements}{figure.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Assumptions and Constraints}{8}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Plant.}{9}{section*.13}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Sensing and faults.}{9}{section*.14}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Resources and actuator limits.}{9}{section*.15}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}Methods / Algorithms}{9}{section.4}\protected@file@percent }
@@ -45,140 +46,135 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Atmosphere and Temperature Fault Detection}{10}{subsection.4.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Atmosphere sensor physics and fault channels.}{10}{section*.18}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Thermal and CO$_2$ residual monitoring.}{10}{section*.19}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Oxygen and pressure fault detection.}{11}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Oxygen and pressure fault detection.}{10}{section*.20}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Heater degradation and actuator fault detection.}{11}{section*.21}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Keeping the truth away from controllers.}{12}{section*.22}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Monitor in the loop.}{12}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Keeping the truth away from controllers.}{11}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Monitor in the loop.}{11}{section*.23}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Water: Reservoir Estimation and Irrigation}{12}{subsection.4.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Reservoir estimator.}{12}{section*.24}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Irrigation and recycling control.}{13}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Irrigation and recycling control.}{12}{section*.25}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Root-Zone Sensing and Fault-Aware Irrigation}{13}{subsection.4.4}\protected@file@percent }
 \newlabel{sec:rz_methods}{{4.4}{13}{Root-Zone Sensing and Fault-Aware Irrigation}{subsection.4.4}{}}
 \@writefile{toc}{\contentsline {paragraph}{Root-zone level sensor.}{13}{section*.26}\protected@file@percent }
-\citation{page1954}
-\@writefile{toc}{\contentsline {paragraph}{Sensor-estimator cross-check (\texttt  {RootZoneMonitor}).}{14}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sensor-estimator cross-check (\texttt  {RootZoneMonitor}).}{13}{section*.27}\protected@file@percent }
 \citation{apogee}
-\@writefile{toc}{\contentsline {paragraph}{Harvest handling.}{15}{section*.28}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fault-aware irrigation integration.}{15}{section*.29}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Water and power sensor faults.}{15}{section*.30}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Lighting: PAR Sensing, Lamp Faults, and Lighting Control}{15}{subsection.4.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{LED lamps, PAR sensing, and lamp faults.}{15}{section*.31}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Lighting controller.}{16}{section*.32}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Power Budget Supervisor}{16}{subsection.4.6}\protected@file@percent }
-\newlabel{sec:power_supervisor}{{4.6}{16}{Power Budget Supervisor}{subsection.4.6}{}}
-\@writefile{toc}{\contentsline {paragraph}{Conditional safety guarantee.}{16}{section*.33}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Safety Requirements in STL}{17}{subsection.4.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Physical specification boundaries and noise preconditions.}{17}{section*.34}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Biological basis of temperature requirements SSR-01 ($7\text  {--}32\,^\circ \mathrm  {C}$) and SSR-30 ($18\text  {--}25\,^\circ \mathrm  {C}$) over one 28-day live BioSim cycle with coupled thermal efficiency $\eta _T(T)$ in \texttt  {Plant.java}.}}{17}{figure.2}\protected@file@percent }
-\newlabel{fig:temp_yield_sweep}{{2}{17}{Biological basis of temperature requirements SSR-01 ($7\text {--}32\,^\circ \mathrm {C}$) and SSR-30 ($18\text {--}25\,^\circ \mathrm {C}$) over one 28-day live BioSim cycle with coupled thermal efficiency $\eta _T(T)$ in \texttt {Plant.java}}{figure.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Hazard analysis and executable requirements.}{17}{section*.35}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Principal greenhouse hazards and their mitigations.}}{18}{table.2}\protected@file@percent }
-\newlabel{tab:greenhouse_hazards}{{2}{18}{Principal greenhouse hazards and their mitigations}{table.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Fail-Safe Supervisor}{19}{subsection.4.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Sensor validation.}{19}{section*.36}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Hybrid supervisory automaton.}{19}{section*.37}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Hybrid supervisory operating modes.}}{19}{table.3}\protected@file@percent }
-\newlabel{tab:supervisor_modes}{{3}{19}{Hybrid supervisory operating modes}{table.3}{}}
-\@writefile{toc}{\contentsline {paragraph}{Fail-safe protocols.}{19}{section*.38}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Runtime fail-safe protocols.}}{20}{table.4}\protected@file@percent }
-\newlabel{tab:failsafe_protocols}{{4}{20}{Runtime fail-safe protocols}{table.4}{}}
-\@writefile{toc}{\contentsline {paragraph}{Barrier-based emergency heating.}{20}{section*.39}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Conditional safety guarantee.}{21}{section*.40}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.9}Falsification}{22}{subsection.4.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fault search space.}{22}{section*.41}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Robustness-based search.}{22}{section*.42}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Harvest handling.}{14}{section*.28}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fault-aware irrigation and water/power sensor faults.}{14}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Lighting: PAR Sensing, Lamp Faults, and Lighting Control}{14}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{LED lamps, PAR sensing, and lamp faults.}{14}{section*.30}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Lighting controller.}{14}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Power Budget Supervisor}{15}{subsection.4.6}\protected@file@percent }
+\newlabel{sec:power_supervisor}{{4.6}{15}{Power Budget Supervisor}{subsection.4.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Conditional safety guarantee.}{15}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Safety Requirements in STL}{15}{subsection.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Physical specification boundaries and noise preconditions.}{15}{section*.33}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Biological basis of temperature requirements SSR-01 ($7\text  {--}32\,^\circ \mathrm  {C}$) and SSR-30 ($18\text  {--}25\,^\circ \mathrm  {C}$) over one 28-day live BioSim cycle with coupled thermal efficiency $\eta _T(T)$ in \texttt  {Plant.java}.}}{16}{figure.2}\protected@file@percent }
+\newlabel{fig:temp_yield_sweep}{{2}{16}{Biological basis of temperature requirements SSR-01 ($7\text {--}32\,^\circ \mathrm {C}$) and SSR-30 ($18\text {--}25\,^\circ \mathrm {C}$) over one 28-day live BioSim cycle with coupled thermal efficiency $\eta _T(T)$ in \texttt {Plant.java}}{figure.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Hazard analysis and executable requirements.}{16}{section*.34}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Principal greenhouse hazards and their mitigations.}}{16}{table.2}\protected@file@percent }
+\newlabel{tab:greenhouse_hazards}{{2}{16}{Principal greenhouse hazards and their mitigations}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Fail-Safe Supervisor}{17}{subsection.4.8}\protected@file@percent }
+\newlabel{sec:failsafe}{{4.8}{17}{Fail-Safe Supervisor}{subsection.4.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Sensor validation.}{17}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Hybrid supervisory automaton.}{17}{section*.36}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Hybrid supervisory operating modes.}}{17}{table.3}\protected@file@percent }
+\newlabel{tab:supervisor_modes}{{3}{17}{Hybrid supervisory operating modes}{table.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Fail-safe protocols.}{18}{section*.37}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Runtime fail-safe protocols.}}{18}{table.4}\protected@file@percent }
+\newlabel{tab:failsafe_protocols}{{4}{18}{Runtime fail-safe protocols}{table.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Barrier-based emergency heating.}{18}{section*.38}\protected@file@percent }
 \citation{bbsimplex}
 \citation{biosim}
 \citation{bbsimplex}
-\@writefile{toc}{\contentsline {paragraph}{Interpretation of counterexamples.}{23}{section*.43}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Novelty}{23}{subsection.4.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Implementation}{24}{section.5}\protected@file@percent }
-\newlabel{sec:implementation}{{5}{24}{Implementation}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Software Framework}{24}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{BioSim Java thermal-biological patches.}{24}{section*.44}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Python interface, deployment, and tests.}{24}{section*.45}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Integration Details}{25}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Thermal-monitor synchronization across radiator cooling and heater burnout.}{25}{section*.46}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Resource-management integration.}{25}{section*.47}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Sensing hidden state.}{25}{section*.48}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fault-monitor and fail-safe integration.}{25}{section*.49}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Experimental Results}{26}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Experimental Setup}{26}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Plants.}{26}{section*.50}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fault injection.}{26}{section*.51}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Experiments. Times are in hourly ticks.}}{26}{table.5}\protected@file@percent }
-\newlabel{tab:experiments}{{5}{26}{Experiments. Times are in hourly ticks}{table.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{Metrics.}{26}{section*.52}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Reproduction.}{26}{section*.53}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Quantitative Results}{27}{subsection.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Water and root zone.}{27}{section*.54}\protected@file@percent }
-\newlabel{sec:rz_results}{{6.2}{27}{Root-zone monitor}{section*.55}{}}
-\@writefile{toc}{\contentsline {paragraph}{Root-zone monitor.}{27}{section*.55}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Root-zone fault detection delay, live BioSim.}}{27}{table.6}\protected@file@percent }
-\newlabel{tab:rootzone}{{6}{27}{Root-zone fault detection delay, live BioSim}{table.6}{}}
-\@writefile{toc}{\contentsline {paragraph}{Fault-aware irrigation.}{27}{section*.56}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Atmosphere fault detection.}{27}{section*.57}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Conditional safety guarantee.}{19}{section*.39}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9}Falsification}{19}{subsection.4.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Novelty}{19}{subsection.4.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Implementation}{20}{section.5}\protected@file@percent }
+\newlabel{sec:implementation}{{5}{20}{Implementation}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Software Framework}{20}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{BioSim Java thermal-biological patches.}{20}{section*.40}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Python interface, deployment, and tests.}{20}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Integration Details}{20}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Thermal-monitor synchronization across radiator cooling and heater burnout.}{20}{section*.42}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Resource-management integration.}{21}{section*.43}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sensing hidden state.}{21}{section*.44}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fault-monitor and fail-safe integration.}{21}{section*.45}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Experimental Results}{22}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Experimental Setup}{22}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Plants.}{22}{section*.46}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fault injection.}{22}{section*.47}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Experiments. Times are in hourly ticks.}}{22}{table.5}\protected@file@percent }
+\newlabel{tab:experiments}{{5}{22}{Experiments. Times are in hourly ticks}{table.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Metrics.}{22}{section*.48}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reproduction.}{22}{section*.49}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Quantitative Results}{23}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Water and root zone.}{23}{section*.50}\protected@file@percent }
+\newlabel{sec:rz_results}{{6.2}{23}{Root-zone monitor}{section*.51}{}}
+\@writefile{toc}{\contentsline {paragraph}{Root-zone monitor.}{23}{section*.51}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Root-zone fault detection delay, live BioSim.}}{23}{table.6}\protected@file@percent }
+\newlabel{tab:rootzone}{{6}{23}{Root-zone fault detection delay, live BioSim}{table.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Fault-aware irrigation.}{23}{section*.52}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Atmosphere fault detection.}{23}{section*.53}\protected@file@percent }
 \citation{biosim}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Atmosphere fault detection and state-fusion RMS accuracy (\texttt  {atmosphere\_fault\_check.py --fake}, 100 ticks, faults at ticks $30\text  {--}59$).}}{28}{table.7}\protected@file@percent }
-\newlabel{tab:atmo_detection}{{7}{28}{Atmosphere fault detection and state-fusion RMS accuracy (\texttt {atmosphere\_fault\_check.py --fake}, 100 ticks, faults at ticks $30\text {--}59$)}{table.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Live BioSim $-12\,^\circ \mathrm  {C}$ temperature sensor bias rejection: detected in $0\,\mathrm  {h}$ via residual CUSUM and replaced by \texttt  {ThermalEstimator}, holding $0.11\,^\circ \mathrm  {C}$ RMS and unperturbed heater commands.}}{28}{figure.3}\protected@file@percent }
-\newlabel{fig:temp_bias_rejection}{{3}{28}{Live BioSim $-12\,^\circ \mathrm {C}$ temperature sensor bias rejection: detected in $0\,\mathrm {h}$ via residual CUSUM and replaced by \texttt {ThermalEstimator}, holding $0.11\,^\circ \mathrm {C}$ RMS and unperturbed heater commands}{figure.3}{}}
-\newlabel{sec:light_results}{{6.2}{28}{Light response}{section*.58}{}}
-\@writefile{toc}{\contentsline {paragraph}{Light response.}{28}{section*.58}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Lighting in dust storms.}{28}{section*.59}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Live BioSim two-sided CUSUM response to a $+0.15\,^\circ \mathrm  {C/h}$ linear temperature drift (ticks $30\text  {--}59$): zero growth during healthy noise inside $\pm \kappa $, $6\,\mathrm  {h}$ detection vs.\ $24\,\mathrm  {h}$ SSR-10 budget, and $8$-tick calm clearance.}}{29}{figure.4}\protected@file@percent }
-\newlabel{fig:cusum_drift}{{4}{29}{Live BioSim two-sided CUSUM response to a $+0.15\,^\circ \mathrm {C/h}$ linear temperature drift (ticks $30\text {--}59$): zero growth during healthy noise inside $\pm \kappa $, $6\,\mathrm {h}$ detection vs.\ $24\,\mathrm {h}$ SSR-10 budget, and $8$-tick calm clearance}{figure.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Harvest vs.\ light, one 28-day cycle on 10\,m$^2$.}}{29}{table.8}\protected@file@percent }
-\newlabel{tab:light}{{8}{29}{Harvest vs.\ light, one 28-day cycle on 10\,m$^2$}{table.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Lighting policy in the early dust storm (before the radiator).}}{30}{table.9}\protected@file@percent }
-\newlabel{tab:storm_v1v2}{{9}{30}{Lighting policy in the early dust storm (before the radiator)}{table.9}{}}
-\@writefile{toc}{\contentsline {paragraph}{Power supervisor validation.}{30}{section*.60}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Power allocation under insufficient supply.}}{30}{table.10}\protected@file@percent }
-\newlabel{tab:power_allocation}{{10}{30}{Power allocation under insufficient supply}{table.10}{}}
-\@writefile{toc}{\contentsline {paragraph}{Integrated storm experiments.}{30}{section*.61}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Safety scenarios and falsification.}{30}{section*.62}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Fault scenario results with and without fail-safe supervision.}}{31}{table.11}\protected@file@percent }
-\newlabel{tab:safety_scenarios}{{11}{31}{Fault scenario results with and without fail-safe supervision}{table.11}{}}
-\@writefile{toc}{\contentsline {paragraph}{Falsification results.}{31}{section*.63}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces STL falsification results.}}{31}{table.12}\protected@file@percent }
-\newlabel{tab:falsification_results}{{12}{31}{STL falsification results}{table.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Qualitative Observations}{32}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Emergency heating demonstration.}{32}{section*.64}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Live BioSim demonstration of a 72-hour heater burnout from tick 300 to tick 372. Without fail-safe supervision, cabin temperature falls to $-4.8\,^\circ \mathrm  {C}$ and four requirements fail. With fail-safe supervision, emergency lamp heating maintains cabin temperatures between $20.5\,^\circ \mathrm  {C}$ and $25.0\,^\circ \mathrm  {C}$ with no evaluated requirement violations.}}{32}{figure.5}\protected@file@percent }
-\newlabel{fig:failsafe_demo}{{5}{32}{Live BioSim demonstration of a 72-hour heater burnout from tick 300 to tick 372. Without fail-safe supervision, cabin temperature falls to $-4.8\,^\circ \mathrm {C}$ and four requirements fail. With fail-safe supervision, emergency lamp heating maintains cabin temperatures between $20.5\,^\circ \mathrm {C}$ and $25.0\,^\circ \mathrm {C}$ with no evaluated requirement violations}{figure.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{One logged tick.}{33}{section*.65}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Logged ticks around a $+3.5\,^\circ $C sensor bias injected at tick 30 (\texttt  {FakePlant}, full safety stack). Temperatures in $^\circ $C.}}{33}{table.13}\protected@file@percent }
-\newlabel{tab:logged_tick}{{13}{33}{Logged ticks around a $+3.5\,^\circ $C sensor bias injected at tick 30 (\texttt {FakePlant}, full safety stack). Temperatures in $^\circ $C}{table.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Analysis and Discussion}{33}{subsection.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Atmosphere fault isolation and thermal coupling.}{33}{section*.66}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Resource-management resilience.}{34}{section*.67}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Sensing and lighting.}{34}{section*.68}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Safety and fault-recovery analysis.}{34}{section*.69}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Limitations}{35}{subsection.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Physical actuator failures.}{35}{section*.70}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Energy availability.}{36}{section*.71}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Model assumptions.}{36}{section*.72}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Residual diagnostic limitations.}{36}{section*.73}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Verification coverage.}{36}{section*.74}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{37}{section.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Atmosphere fault detection and state-fusion RMS accuracy (\texttt  {atmosphere\_fault\_check.py --fake}, 100 ticks, faults at ticks $30\text  {--}59$).}}{24}{table.7}\protected@file@percent }
+\newlabel{tab:atmo_detection}{{7}{24}{Atmosphere fault detection and state-fusion RMS accuracy (\texttt {atmosphere\_fault\_check.py --fake}, 100 ticks, faults at ticks $30\text {--}59$)}{table.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Live BioSim $-12\,^\circ \mathrm  {C}$ temperature sensor bias rejection: detected in $0\,\mathrm  {h}$ via residual CUSUM and replaced by \texttt  {ThermalEstimator}, holding $0.11\,^\circ \mathrm  {C}$ RMS and unperturbed heater commands.}}{24}{figure.3}\protected@file@percent }
+\newlabel{fig:temp_bias_rejection}{{3}{24}{Live BioSim $-12\,^\circ \mathrm {C}$ temperature sensor bias rejection: detected in $0\,\mathrm {h}$ via residual CUSUM and replaced by \texttt {ThermalEstimator}, holding $0.11\,^\circ \mathrm {C}$ RMS and unperturbed heater commands}{figure.3}{}}
+\newlabel{sec:light_results}{{6.2}{24}{Light response}{section*.54}{}}
+\@writefile{toc}{\contentsline {paragraph}{Light response.}{24}{section*.54}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Lighting in dust storms.}{24}{section*.55}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Live BioSim two-sided CUSUM response to a $+0.15\,^\circ \mathrm  {C/h}$ linear temperature drift (ticks $30\text  {--}59$): zero growth during healthy noise inside $\pm \kappa $, $6\,\mathrm  {h}$ detection vs.\ $24\,\mathrm  {h}$ SSR-10 budget, and $8$-tick calm clearance.}}{25}{figure.4}\protected@file@percent }
+\newlabel{fig:cusum_drift}{{4}{25}{Live BioSim two-sided CUSUM response to a $+0.15\,^\circ \mathrm {C/h}$ linear temperature drift (ticks $30\text {--}59$): zero growth during healthy noise inside $\pm \kappa $, $6\,\mathrm {h}$ detection vs.\ $24\,\mathrm {h}$ SSR-10 budget, and $8$-tick calm clearance}{figure.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Harvest vs.\ light, one 28-day cycle on 10\,m$^2$.}}{25}{table.8}\protected@file@percent }
+\newlabel{tab:light}{{8}{25}{Harvest vs.\ light, one 28-day cycle on 10\,m$^2$}{table.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Lighting policy in the early dust storm (before the radiator).}}{26}{table.9}\protected@file@percent }
+\newlabel{tab:storm_v1v2}{{9}{26}{Lighting policy in the early dust storm (before the radiator)}{table.9}{}}
+\@writefile{toc}{\contentsline {paragraph}{Power supervisor validation.}{26}{section*.56}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Power allocation under insufficient supply.}}{26}{table.10}\protected@file@percent }
+\newlabel{tab:power_allocation}{{10}{26}{Power allocation under insufficient supply}{table.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Integrated storm experiments.}{26}{section*.57}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Safety scenarios and falsification.}{26}{section*.58}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Fault scenario results with and without fail-safe supervision (\texttt  {FakePlant}, $72\,\mathrm  {h}$ fault at tick 300).}}{27}{table.11}\protected@file@percent }
+\newlabel{tab:safety_scenarios}{{11}{27}{Fault scenario results with and without fail-safe supervision (\texttt {FakePlant}, $72\,\mathrm {h}$ fault at tick 300)}{table.11}{}}
+\@writefile{toc}{\contentsline {paragraph}{Falsification results.}{27}{section*.59}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces STL falsification results ($^\dagger $seed~2 predates the F-3 measured-power replay fix).}}{27}{table.12}\protected@file@percent }
+\newlabel{tab:falsification_results}{{12}{27}{STL falsification results ($^\dagger $seed~2 predates the F-3 measured-power replay fix)}{table.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Qualitative Observations}{27}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Emergency heating demonstration.}{27}{section*.60}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Live BioSim demonstration of a $72\,\mathrm  {h}$ heater burnout from tick 300 to tick 372. Without fail-safe supervision, cabin temperature falls to $-4.8\,^\circ \mathrm  {C}$ and four requirements fail; with fail-safe supervision, emergency lamp heating holds $20.5\text  {--}25.0\,^\circ \mathrm  {C}$ with no violations.}}{28}{figure.5}\protected@file@percent }
+\newlabel{fig:failsafe_demo}{{5}{28}{Live BioSim demonstration of a $72\,\mathrm {h}$ heater burnout from tick 300 to tick 372. Without fail-safe supervision, cabin temperature falls to $-4.8\,^\circ \mathrm {C}$ and four requirements fail; with fail-safe supervision, emergency lamp heating holds $20.5\text {--}25.0\,^\circ \mathrm {C}$ with no violations}{figure.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{One logged tick.}{28}{section*.61}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Logged ticks around a $+3.5\,^\circ \mathrm  {C}$ sensor bias injected at tick 30 (\texttt  {FakePlant}, full safety stack). Temperatures in $^\circ \mathrm  {C}$.}}{28}{table.13}\protected@file@percent }
+\newlabel{tab:logged_tick}{{13}{28}{Logged ticks around a $+3.5\,^\circ \mathrm {C}$ sensor bias injected at tick 30 (\texttt {FakePlant}, full safety stack). Temperatures in $^\circ \mathrm {C}$}{table.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Analysis and Discussion}{28}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Atmosphere fault isolation and thermal coupling.}{28}{section*.62}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Resource-management resilience.}{29}{section*.63}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sensing and lighting.}{29}{section*.64}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Safety, falsification findings, and fault recovery.}{29}{section*.65}\protected@file@percent }
 \bibcite{biosim}{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Limitations}{30}{subsection.6.5}\protected@file@percent }
+\newlabel{sec:limitations}{{6.5}{30}{Limitations}{subsection.6.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Physical actuator and energy limits.}{30}{section*.66}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Model and telemetry assumptions.}{30}{section*.67}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Verification coverage.}{30}{section*.68}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{30}{section.7}\protected@file@percent }
 \bibcite{bbsimplex}{2}
 \bibcite{page1954}{3}
 \bibcite{apogee}{4}
 \bibcite{donze2010breach}{5}
 \bibcite{biosimmanual}{6}
 \bibcite{annpureddy2011staliro}{7}
-\@writefile{toc}{\contentsline {section}{\numberline {A}Appendices}{38}{appendix.A}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Full Requirements Table (SSR-01 to SSR-30)}{38}{subsection.A.1}\protected@file@percent }
-\newlabel{app:safety_requirements}{{A.1}{38}{Full Requirements Table (SSR-01 to SSR-30)}{subsection.A.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces System-level hard safety requirements.}}{38}{table.14}\protected@file@percent }
-\newlabel{tab:system_safety_requirements}{{14}{38}{System-level hard safety requirements}{table.14}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Bounded sensor fault-detection requirements.}}{39}{table.15}\protected@file@percent }
-\newlabel{tab:detection_requirements}{{15}{39}{Bounded sensor fault-detection requirements}{table.15}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Minimum fault magnitudes for detection requirements.}}{39}{table.16}\protected@file@percent }
-\newlabel{tab:detection_thresholds}{{16}{39}{Minimum fault magnitudes for detection requirements}{table.16}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Supervisory reaction and performance requirements.}}{39}{table.17}\protected@file@percent }
-\newlabel{tab:supervisory_requirements}{{17}{39}{Supervisory reaction and performance requirements}{table.17}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Derived hardware and monitoring requirements.}}{40}{table.18}\protected@file@percent }
-\newlabel{tab:hardware_requirements}{{18}{40}{Derived hardware and monitoring requirements}{table.18}{}}
-\gdef \@abspage@last{40}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Appendices}{31}{appendix.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A.1}Full Requirements Table (SSR-01 to SSR-30)}{31}{subsection.A.1}\protected@file@percent }
+\newlabel{app:safety_requirements}{{A.1}{31}{Full Requirements Table (SSR-01 to SSR-30)}{subsection.A.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces System-level hard safety requirements.}}{31}{table.14}\protected@file@percent }
+\newlabel{tab:system_safety_requirements}{{14}{31}{System-level hard safety requirements}{table.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Bounded sensor fault-detection requirements.}}{32}{table.15}\protected@file@percent }
+\newlabel{tab:detection_requirements}{{15}{32}{Bounded sensor fault-detection requirements}{table.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Minimum fault magnitudes for detection requirements.}}{32}{table.16}\protected@file@percent }
+\newlabel{tab:detection_thresholds}{{16}{32}{Minimum fault magnitudes for detection requirements}{table.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Supervisory reaction and performance requirements.}}{32}{table.17}\protected@file@percent }
+\newlabel{tab:supervisory_requirements}{{17}{32}{Supervisory reaction and performance requirements}{table.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Derived hardware and monitoring requirements.}}{33}{table.18}\protected@file@percent }
+\newlabel{tab:hardware_requirements}{{18}{33}{Derived hardware and monitoring requirements}{table.18}{}}
+\gdef \@abspage@last{33}
