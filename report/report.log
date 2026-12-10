@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.9)  10 DEC 2026 04:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.9)  10 DEC 2026 04:30
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -408,7 +408,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
 al/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}] [2] [3] [
 4]
-<figures/architecture_loop.png, id=205, 2409.0pt x 1606.0pt>
+<figures/architecture_loop.png, id=213, 2409.0pt x 1606.0pt>
 File: figures/architecture_loop.png Graphic file (type png)
 <use figures/architecture_loop.png>
 Package pdftex.def Info: figures/architecture_loop.png  used on input line 146.
@@ -428,7 +428,7 @@ Underfull \hbox (badness 1132) in paragraph at lines 209--210
 r/m/n/10.95 BioSim's shelf uses LED ef-fi-cacy
  []
 
-<figures/fig6_temperature_yield_sweep.png, id=242, 2409.0pt x 1355.0625pt>
+<figures/fig6_temperature_yield_sweep.png, id=250, 2409.0pt x 1355.0625pt>
 File: figures/fig6_temperature_yield_sweep.png Graphic file (type png)
 <use figures/fig6_temperature_yield_sweep.png>
 Package pdftex.def Info: figures/fig6_temperature_yield_sweep.png  used on inpu
@@ -438,13 +438,13 @@ t line 225.
 LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10.95> not available
 (Font)              Font shape `T1/cmtt/m/n' tried instead on input line 287.
  [11]
-<figures/fig2_sensor_fusion_rejection.png, id=290, 2409.0pt x 1355.0625pt>
+<figures/fig2_sensor_fusion_rejection.png, id=298, 2409.0pt x 1355.0625pt>
 File: figures/fig2_sensor_fusion_rejection.png Graphic file (type png)
 <use figures/fig2_sensor_fusion_rejection.png>
 Package pdftex.def Info: figures/fig2_sensor_fusion_rejection.png  used on inpu
 t line 329.
 (pdftex.def)             Requested size: 366.40834pt x 206.10397pt.
-<figures/fig8_cusum_drift_and_bias.png, id=291, 2409.0pt x 1355.0625pt>
+<figures/fig8_cusum_drift_and_bias.png, id=299, 2409.0pt x 1355.0625pt>
 File: figures/fig8_cusum_drift_and_bias.png Graphic file (type png)
 <use figures/fig8_cusum_drift_and_bias.png>
 Package pdftex.def Info: figures/fig8_cusum_drift_and_bias.png  used on input l
@@ -452,31 +452,19 @@ ine 336.
 (pdftex.def)             Requested size: 366.40834pt x 206.10397pt.
  [12 <./figures/fig2_sensor_fusion_rejection.png>] [13 <./figures/fig8_cusum_dr
 ift_and_bias.png>] [14]
-<figures/failsafe_demo.png, id=328, 684.5575pt x 260.975pt>
+<figures/failsafe_demo.png, id=336, 684.5575pt x 260.975pt>
 File: figures/failsafe_demo.png Graphic file (type png)
 <use figures/failsafe_demo.png>
 Package pdftex.def Info: figures/failsafe_demo.png  used on input line 448.
 (pdftex.def)             Requested size: 375.80544pt x 143.27386pt.
- [15 <./figures/failsafe_demo.png>] [16] [17]
-Underfull \hbox (badness 1173) in paragraph at lines 517--518
-[]\T1/cmr/m/n/10.95 O. Maler and D. Nick-ovic, ``Mon-i-tor-ing tem-po-ral prop-
-er-ties of con-tin-u-ous sig-nals,'' in
- []
-
-
-Underfull \hbox (badness 1394) in paragraph at lines 523--524
-[]\T1/cmr/m/n/10.95 Apogee In-stru-ments, ``SQ-500 Full-Spectrum Quan-tum Sen-s
-or: Spec-i-fi-ca-tions,'' prod-uct
- []
-
-[18] [19]
-Underfull \hbox (badness 1242) in paragraph at lines 695--695
+ [15 <./figures/failsafe_demo.png>] [16] [17] [18] [19]
+Underfull \hbox (badness 1242) in paragraph at lines 699--699
 []\T1/cmr/m/n/10.95 Table 14: []State, sen-sor, and com-mand keys used in this 
 re-port (\T1/cmtt/m/n/10.95 interface/schema.py\T1/cmr/m/n/10.95 ,
  []
 
 
-Overfull \hbox (0.1748pt too wide) in paragraph at lines 724--725
+Overfull \hbox (0.1748pt too wide) in paragraph at lines 728--729
 \T1/cmtt/m/n/10.95 biosim-server \T1/cmr/m/n/10.95 run-ning, re-sults re-pro-du
 ce via \T1/cmtt/m/n/10.95 atmosphere_fault_check.py\T1/cmr/m/n/10.95 , \T1/cmtt
 /m/n/10.95 root_zone_check.py\T1/cmr/m/n/10.95 ,
@@ -491,10 +479,10 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: A511B93DEE55F2D426BEC806E6266CA4;5648.
  ) 
 Here is how much of TeX's memory you used:
- 10760 strings out of 467525
- 162015 string characters out of 5418983
- 594149 words of memory out of 5000000
- 39383 multiletter control sequences out of 15000+600000
+ 10768 strings out of 467525
+ 162153 string characters out of 5418983
+ 593295 words of memory out of 5000000
+ 39387 multiletter control sequences out of 15000+600000
  652689 words of font info for 106 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,14n,79p,1735b,559s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -529,10 +517,10 @@ pe1/public/cm-super/sfrm1728.pfb></usr/local/texlive/2026/texmf-dist/fonts/type
 public/cm-super/sftt0900.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pu
 blic/cm-super/sftt1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/publ
 ic/cm-super/sftt1095.pfb>
-Output written on report.pdf (21 pages, 1391284 bytes).
+Output written on report.pdf (21 pages, 1392855 bytes).
 PDF statistics:
- 556 PDF objects out of 1000 (max. 8388607)
- 455 compressed objects within 5 object streams
- 139 named destinations out of 1000 (max. 500000)
+ 564 PDF objects out of 1000 (max. 8388607)
+ 463 compressed objects within 5 object streams
+ 143 named destinations out of 1000 (max. 500000)
  266 words of extra memory for PDF output out of 10000 (max. 10000000)
 
