@@ -7,7 +7,13 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{hyperref}
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.80}
 
 \emergencystretch=1.5em
 
@@ -172,7 +178,7 @@ with $u_{\mathrm{rad},k} = 0$ whenever $T \le T_{\mathrm{ext}}$ or heating is ac
 
 \subsection{Atmosphere and Temperature Fault Detection}
 \paragraph{Sensor model and thermal/CO$_2$ residual monitoring.}
-\texttt{AtmosphereSensorLayer} (\texttt{sensors/\allowbreak atmosphere.py}) corrupts ground truth on \texttt{gh.temp\_C} ($\sigma = 0.15\,^\circ\mathrm{C}$, first-order probe lag $\tau = 0.5\,\mathrm{h}$), \texttt{gh.co2\_ppm} ($\sigma = 5.0\,\mathrm{ppm}$, $+5.0\,\mathrm{ppm\,K^{-1}}$ NDIR cross-sensitivity around $22\,^\circ\mathrm{C}$), \texttt{gh.o2\_frac} ($\sigma = 5\times 10^{-4}$), and \texttt{gh.\allowbreak pressure\_\allowbreak kPa} ($\sigma = 0.1\,\mathrm{kPa}$) before injecting noise, bias, drift, stuck, or dropout ($\bot$) faults. Inside \texttt{Atmosphere\allowbreak Temperature\allowbreak Monitor} (\texttt{estimators/\allowbreak thermal.py}), \texttt{ThermalEstimator} propagates the analytical thermal ODE and probe lag while \texttt{AtmosphereGasEstimator} integrates the $2050\,\mathrm{mol}$ $\mathrm{CO}_2$ balance from reported injection and crop uptake (ideal-gas rescaled by $(P/P_0)(T_0/T)$). Replaying the last thermal interval with measured \texttt{power.heater\_draw} and \texttt{power.crop\_draw} before scoring residuals keeps the reference unbiased during heater burnout or partial lamp loss. Two-sided CUSUM checks (Section~\ref{sec:background_cusum}) use spreads $s_T = 0.292\,^\circ\mathrm{C}$ ($\kappa_T = 0.5\,^\circ\mathrm{C}$, $h_T = 4.5\,s_T$ default / $4.0\,s_T$ in falsification) and $s_{\mathrm{CO2}} = 25.5\,\mathrm{ppm}$ ($\kappa_{\mathrm{CO2}} = 20\,\mathrm{ppm}$, $h_{\mathrm{CO2}} = 4.5\,s_{\mathrm{CO2}}$) with $8$-tick calm clearance ($|r_k| < 2s$). Healthy signals fuse via inverse-variance weights ($w_T \approx 0.735$, $w_{\mathrm{CO2}} \approx 0.962$), falling back to pure model predictions upon fault flags.
+\texttt{AtmosphereSensorLayer} (\texttt{sensors/\allowbreak atmosphere.py}) corrupts ground truth on \texttt{gh.temp\_C} ($\sigma = 0.15\,^\circ\mathrm{C}$, first-order probe lag $\tau = 0.5\,\mathrm{h}$), \texttt{gh.co2\_ppm} ($\sigma = 5.0\,\mathrm{ppm}$, $+5.0\,\mathrm{ppm\,K^{-1}}$ NDIR cross-sensitivity around $22\,^\circ\mathrm{C}$), \texttt{gh.o2\_frac} ($\sigma = 5\times 10^{-4}$), and \texttt{gh.\allowbreak pressure\_\allowbreak kPa} ($\sigma = 0.1\,\mathrm{kPa}$) before injecting noise, bias, drift, stuck, or dropout ($\bot$) faults. Inside \texttt{Atmosphere\allowbreak Temperature\allowbreak Monitor} (\texttt{estimators/\allowbreak thermal.py}), \texttt{ThermalEstimator} propagates the analytical thermal ODE and probe lag while \texttt{AtmosphereGasEstimator} integrates the $2050\,\mathrm{mol}$ $\mathrm{CO}_2$ balance from reported injection and crop uptake (ideal-gas rescaled by $(P/P_0)(T_0/T)$). Replaying the last thermal interval with measured \texttt{power.heater\_draw} and \texttt{power.crop\_draw} before scoring residuals keeps the reference unbiased during heater burnout or partial lamp loss. Two-sided CUSUM checks (Section~\ref{sec:background_cusum}) use spreads $s_T = 0.292\,^\circ\mathrm{C}$ ($\kappa_T = 0.5\,^\circ\mathrm{C}$, $h_T = 4.5\,s_T$ class default / $4.0\,s_T$ in closed-loop runs and falsification) and $s_{\mathrm{CO2}} = 25.5\,\mathrm{ppm}$ ($\kappa_{\mathrm{CO2}} = 20\,\mathrm{ppm}$, $h_{\mathrm{CO2}} = 4.5\,s_{\mathrm{CO2}}$) with $8$-tick calm clearance ($|r_k| < 2s$). Healthy signals fuse via inverse-variance weights ($w_T \approx 0.735$, $w_{\mathrm{CO2}} \approx 0.962$), falling back to pure model predictions upon fault flags.
 
 \paragraph{Slow-channel and heater degradation monitoring.}
 Because $\mathrm{O}_2$ and pressure evolve slowly without dedicated physics models, \texttt{SlowChannelMonitor} applies the Section~\ref{sec:background_cusum} CUSUM test ($h_c$) against an adaptive reference $\hat{y}_{k+1} = \hat{y}_k + 0.2(y_k - \hat{y}_k)$ that freezes whenever fault evidence accumulates or an alarm latches, plus dropout and post-variation stuck checks. Pressure monitoring protects the $\mathrm{CO}_2$ mass balance from pressure-induced misdiagnosis, assuming nominal changes are slow relative to abrupt faults (initial-tick biases and ultra-slow drifts remain empirical boundaries). For heating actuators, the monitor tracks the one-tick delivery ratio $\eta_{h,k} = P_{k+1}^{\mathrm{draw}}/P_k^{\mathrm{cmd}}$ ($P_k^{\mathrm{cmd}} > 0$): when commanded power and battery charge are sufficient, $\eta_{h,k} < \eta_{\min}$ ($\eta_{\min} = 0.95$ in the safety harness) flags degradation $>5\%$, while near-zero draw classifies burnout. Checking heater health before temperature residuals prevents genuine cooling from blaming the temperature probe under healthy power telemetry.
@@ -183,7 +189,7 @@ The loop (\texttt{interface/loop.py}) strips truth-only keys both before and aft
 \subsection{Water: Reservoir Estimation, Root-Zone Sensing, and Irrigation}
 \label{sec:rz_methods}
 \paragraph{Reservoir estimator and irrigation control.}
-Because the $500\,\mathrm{L}$ bed reservoir level $L_k$ (\texttt{crop.s0.reservoir\_L}) is truth-only, \texttt{ReservoirEstimator} (\texttt{estimators/water.py}) integrates observable flows: potable draw $g_k$, cabin vapor-balance transpiration (from vapor moles $n_{v,k}$ and dirty-water tank balance condensation $c_k$), and biomass water proportional to $\mathrm{CO}_2$ uptake $m_k$ ($r = 0.61\,\mathrm{L/mol}$):
+Because the bed reservoir level $L_k$ (\texttt{crop.\allowbreak s0.\allowbreak reservoir\_\allowbreak L}, capacity $R = 500\,\mathrm{L}$) is truth-only, \texttt{Reservoir\allowbreak Estimator} (\texttt{estimators/water.py}) integrates observable flows: potable draw $g_k$, cabin vapor-balance transpiration (from vapor moles $n_{v,k}$ and dirty-water tank balance condensation $c_k$), and biomass water proportional to $\mathrm{CO}_2$ uptake $m_k$ ($r = 0.61\,\mathrm{L/mol}$):
 \begin{equation}
     \hat{q}_k = 0.018\,(n_{v,k} - n_{v,k-1}) + c_k + r\,m_k, \qquad
     \hat{L}_k = \max\!\bigl(0,\ \min(R,\ \hat{L}_{k-1} + g_k) - \hat{q}_k\bigr).
@@ -207,11 +213,11 @@ BioSim's shelf uses LED efficacy $\eta = 4.05\,\mu\mathrm{mol\,J^{-1}}$ ($2.7\,\
 
 \subsection{Safety Requirements in STL}
 Every threshold in \texttt{safety/requirements.py} reflects physical limits: because $\eta_T(T)$ in \texttt{Plant.java} drops carbon gain to zero at $0\,^\circ\mathrm{C}$ and $35\,^\circ\mathrm{C}$, hard requirement SSR-01 enforces $7 \leq T \leq 32\,^\circ\mathrm{C}$ globally while soft requirement SSR-30 targets $18\text{--}25\,^\circ\mathrm{C}$ ($\ge 93.6\%$ of the $32.8\,\mathrm{kg}$ peak yield, Figure~\ref{fig:temp_yield_sweep}). Additional invariants bound $\mathrm{CO}_2 \leq 5000\,\mathrm{ppm}$ (SSR-02), $\mathrm{O}_2 \in [19.5\%, 23.5\%]$ and $P \ge 65\,\mathrm{kPa}$ (SSR-03), battery $E \ge 10\,\mathrm{kWh}$ (SSR-04), and root-zone water $\ge 2\,\mathrm{L}$ after $24\,\mathrm{h}$ priming (SSR-05), while bounded-liveness rules enforce $2\,\mathrm{h}$ heater recovery above $15\,^\circ\mathrm{C}$ held $6\,\mathrm{h}$ (SSR-23) and channel detection deadlines (SSR-10..14) conditioned on noise-floor preconditions (\texttt{DETECT\_MIN}). Representative formulas from the eight-hazard analysis (Table~\ref{tab:greenhouse_hazards}, Appendix~\ref{app:safety_requirements}) are
-\begin{align}
-    \varphi_{\mathrm{SSR01}} &= \mathbf{G}_{[0,H]}(7 \leq T \leq 32), &
-    \varphi_{\mathrm{detect},c} &= \mathbf{G}\!\left(f_c \rightarrow \mathbf{F}_{[0,d]} a_c\right), \\
-    \varphi_{\mathrm{SSR23}} &= \mathbf{G}\!\left(f_{\mathrm{heater}} \rightarrow \mathbf{F}_{[0,2]}\mathbf{G}_{[0,6]}(T \geq 15)\right), & &
-\end{align}
+\begin{gather}
+    \varphi_{\mathrm{SSR01}} = \mathbf{G}_{[0,H]}(7 \leq T \leq 32), \qquad
+    \varphi_{\mathrm{detect},c} = \mathbf{G}\!\left(f_c \rightarrow \mathbf{F}_{[0,d]} a_c\right), \\
+    \varphi_{\mathrm{SSR23}} = \mathbf{G}\!\left(f_h \rightarrow \mathbf{F}_{[0,2]}\mathbf{G}_{[0,6]}(T \geq 15)\right),
+\end{gather}
 with deadlines $d \in \{1, 4, 6, 24\}\,\mathrm{h}$ for dropout, stuck, bias, and drift. Runs pass iff $\rho > 0$ on logged truth and supervisory signals (all 17 formulas in Appendix~\ref{app:safety_requirements}).
 
 \begin{figure}[htbp]
@@ -250,7 +256,7 @@ With radiator closed ($u_{\mathrm{rad}} = 0$) and zero-order-held net heat $Q_k$
 \begin{equation}
     Q_{\mathrm{CBF},k} = UA\left[\frac{T_{\mathrm{floor}} + (1-\gamma)(T_k - T_{\mathrm{floor}}) - a\,T_k}{1-a} - T_{\mathrm{ext},k}^{\mathrm{worst}}\right],
 \end{equation}
-using the conservative tick minimum $T_{\mathrm{ext},k}^{\mathrm{worst}}$. Combining this with proportional recovery $Q_{\mathrm{hold},k} = UA(T_{\mathrm{sp}} - T_{\mathrm{ext},k}^{\mathrm{worst}}) + K_p(T_{\mathrm{sp}} - \hat{T}_k)$ ($T_{\mathrm{sp}} = 22\,^\circ\mathrm{C}$, $K_p = 300\,\mathrm{W\,K^{-1}}$) gives $Q_{\mathrm{req},k} = \max(0, Q_{\mathrm{CBF},k}, Q_{\mathrm{hold},k})$ and auxiliary lamp power
+using the conservative tick minimum $T_{\mathrm{ext},k}^{\mathrm{worst}}$. Adding proportional recovery $Q_{\mathrm{hold},k} = UA(T_{\mathrm{sp}} - T_{\mathrm{ext},k}^{\mathrm{worst}}) + K_p(T_{\mathrm{sp}} - \hat{T}_k)$ ($T_{\mathrm{sp}} = 22\,^\circ\mathrm{C}$, $K_p = 300\,\mathrm{W\,K^{-1}}$) gives $Q_{\mathrm{req},k} = \max(0, Q_{\mathrm{CBF},k}, Q_{\mathrm{hold},k})$ and auxiliary lamp power
 \begin{equation}
     P_{\mathrm{lamp},k}^{\mathrm{req}} = \mathrm{clip}_{[0,\,P_{\max}]}\!\left(\frac{Q_{\mathrm{req},k} - \hat{P}_{\mathrm{heater},k}}{0.90}\right), \qquad P_{\max} = 15.2\,\mathrm{kW}.
 \end{equation}
@@ -333,7 +339,7 @@ Across a nominal run and seven fault scenarios (ticks $30\text{--}59$ of $100\,\
 \end{figure}
 \paragraph{Light response, dust storms, and power supervision.}
 \label{sec:light_results}
-Single-cycle live BioSim lighting sweeps (Table~\ref{tab:light}) show steep yield sensitivity ($-56\%$ harvest at $75\%$ light; crop death $\le 10\%$ light) and age dependence (a $72\,\mathrm{h}$ blackout costs $42\%$ harvest at hour~100 vs.\ $5\%$ at hour~550). Before radiator cooling (Table~\ref{tab:storm_v1v2}), lighting controller~v1 unnecessarily lost $3.5\,\mathrm{kg}$ in a 14-day storm, whereas v2 matched fixed lamps. Adding the radiator and storm mode ($T_{\mathrm{cool}} = 29\,^\circ\mathrm{C}$) eliminated $14\text{--}34\,\mathrm{h}$ heater shortfalls seen under fixed $23.5\,^\circ\mathrm{C}$ cooling: in December~6 live 14-day storm runs, v2 raised minimum battery from $9.9$ to $14.9\,\mathrm{kWh}$ (early storm) and $24.3$ to $32.4\,\mathrm{kWh}$ (late storm), preserving SSR-04 ($10\,\mathrm{kWh}$) where fixed lamps slipped below $10\,\mathrm{kWh}$ ($10.6 \to 13.9\,\mathrm{kWh}$ and $23.7 \to 31.4\,\mathrm{kWh}$ in the November~30 radiator run). By contrast, 21-day storms hit the $5\,\mathrm{kWh}$ allocation reserve regardless of policy ($146\,\mathrm{h}$ shortfall, $-17.8\,^\circ\mathrm{C}$). In lighting fault tests, $70\%$ lamp efficiency loss was caught in $2\,\mathrm{h}$ and compensated to full light, while $-15\,\mu\mathrm{mol\,m^{-2}\,s^{-1}}$ PAR bias was flagged at once without altering lamp output. Six power-supervisor tests confirmed strict priority allocation ($4000\,\mathrm{W}$ heater, $1000\,\mathrm{W}$ lighting, $0\,\mathrm{W}$ recycler out of $8540\,\mathrm{W}$ requested under a $5\,\mathrm{kW}$ budget at $10\,\mathrm{kWh}$ / $5\,\mathrm{kWh}$ reserve) and reserve preservation across a $20\,\mathrm{h}$, $50\%$ solar drop from $8\,\mathrm{kWh}$.
+Single-cycle live BioSim lighting sweeps (Table~\ref{tab:light}) show steep yield sensitivity ($-56\%$ harvest at $75\%$ light; crop death $\le 10\%$ light) and age dependence (a $72\,\mathrm{h}$ blackout costs $42\%$ harvest at hour~100 vs.\ $5\%$ at hour~550). Before radiator cooling (Table~\ref{tab:storm_v1v2}), lighting controller~v1 unnecessarily lost $3.5\,\mathrm{kg}$ in a 14-day storm, whereas v2 matched fixed lamps. Adding the radiator and storm mode ($T_{\mathrm{cool}} = 29\,^\circ\mathrm{C}$) eliminated $14\text{--}34\,\mathrm{h}$ heater shortfalls seen under fixed $23.5\,^\circ\mathrm{C}$ cooling: in Dec.~6 live 14-day storm runs, v2 raised minimum battery from $9.9$ to $14.9\,\mathrm{kWh}$ (early storm) and $24.3$ to $32.4\,\mathrm{kWh}$ (late storm), preserving SSR-04 ($10\,\mathrm{kWh}$) where fixed lamps slipped below $10\,\mathrm{kWh}$ ($10.6 \to 13.9\,\mathrm{kWh}$ and $23.7 \to 31.4\,\mathrm{kWh}$ in the Nov.~30 radiator run). By contrast, 21-day storms hit the $5\,\mathrm{kWh}$ allocation reserve regardless of policy ($146\,\mathrm{h}$ shortfall, $-17.8\,^\circ\mathrm{C}$). In lighting fault tests, $70\%$ lamp efficiency loss was caught in $2\,\mathrm{h}$ and compensated to full light, while $-15\,\mu\mathrm{mol\,m^{-2}\,s^{-1}}$ PAR bias was flagged at once without altering lamp output. Six power-supervisor tests confirmed strict priority allocation ($4000\,\mathrm{W}$ heater, $1000\,\mathrm{W}$ lighting, $0\,\mathrm{W}$ recycler out of $8540\,\mathrm{W}$ requested under a $5\,\mathrm{kW}$ budget at $10\,\mathrm{kWh}$ / $5\,\mathrm{kWh}$ reserve) and reserve preservation across a $20\,\mathrm{h}$, $50\%$ solar drop from $8\,\mathrm{kWh}$.
 
 \begin{table}[htbp]
 \centering
@@ -353,7 +359,7 @@ Full / 90\% / 75\% / 50\% light & 32.8 / 25.0 / 14.4 / 4.2 \\
 
 \begin{table}[htbp]
     \centering
-    \caption{Lighting policy in early dust storms before radiator cooling (2026-11-24 live BioSim, $5\,\mathrm{kWh}$ reserve).}
+    \caption{Lighting policy in early dust storms before radiator cooling (Nov.~24, 2026 live BioSim, $5\,\mathrm{kWh}$ reserve).}
     \label{tab:storm_v1v2}
     \small
     \begin{tabular}{llrrr}
@@ -406,12 +412,12 @@ We evaluated the integrated safety stack via requirements-based fault injection 
 \end{table}
 
 \paragraph{Falsification results.}
-Offline falsification ran $150$ random fault schedules followed by $20$ local-refinement samples per seed (Table~\ref{tab:falsification_results}). On seed~1, enabling the fail-safe cut counterexamples from $94$ to $0$; seeds~3 and~4 also yielded $0$ counterexamples. In an earlier baseline run prior to the F-3 fix, seed~2 uncovered $19$ counterexamples from one simultaneous-fault family (finding~\textbf{F-3}: temperature sensor bias during heater burnout), in which detection requirements failed while cabin survival SSR-01 still held. After adding measured-power replay to \texttt{ThermalEstimator}, a targeted regression test confirms detection during burnout; the $19$ historical counterexamples are retained in Table~\ref{tab:falsification_results} to document that discovery rather than re-running the full seed-2 sweep. A subsequent live BioSim falsification search ($60$ random + $20$ local samples) found $0$ counterexamples, with minimum survival margin $\rho_{\mathrm{SSR01,min}} = 4.3\,^\circ\mathrm{C}$.
+Offline falsification ran $150$ random fault schedules followed by $20$ local-refinement samples per seed (Table~\ref{tab:falsification_results}). On seed~1, enabling the fail-safe cut counterexamples from $94$ to $0$. Prior to the F-3 fix, seed~2 uncovered $19$ counterexamples from one simultaneous-fault family (finding~\textbf{F-3}: temperature sensor bias during heater burnout), in which detection requirements failed while cabin survival SSR-01 still held. After adding measured-power replay to \texttt{ThermalEstimator}, all four offline seeds (including seed~2) yield $0$ counterexamples (minimum $\rho_{\mathrm{SSR01}} = 3.87\,^\circ\mathrm{C}$) alongside a dedicated regression test. A live BioSim falsification search ($60$ random + $20$ local samples) also found $0$ counterexamples ($\rho_{\mathrm{SSR01,min}} = 4.3\,^\circ\mathrm{C}$).
 
 \begin{table}[htbp]
     \centering
     \small
-    \caption{STL falsification results ($^\dagger$seed~2 predates the F-3 measured-power replay fix).}
+    \caption{STL falsification results ($^\dagger$seed~2 had $19$ counterexamples pre-F-3, $0$ post-fix).}
     \label{tab:falsification_results}
     \begin{tabular}{llr}
         \toprule
@@ -419,7 +425,7 @@ Offline falsification ran $150$ random fault schedules followed by $20$ local-re
         \midrule
         \texttt{FakePlant} & Fail-safe off, seed~1 & 94 \\
         \texttt{FakePlant} & Fail-safe on, seed~1 & 0 \\
-        \texttt{FakePlant} & Fail-safe on, seed~2$^\dagger$ & 19 \\
+        \texttt{FakePlant} & Fail-safe on, seed~2$^\dagger$ & 0 \\
         \texttt{FakePlant} & Fail-safe on, seed~3 & 0 \\
         \texttt{FakePlant} & Fail-safe on, seed~4 & 0 \\
         Live BioSim & Fail-safe on & 0 \\
@@ -676,15 +682,16 @@ In Table~\ref{tab:supervisory_requirements}, $m$ is the supervisor mode ($m=0$ f
     \end{tabular}
 \end{table}
 
+\FloatBarrier
 \subsection{Implementation, Schema, and Reproducibility Details}
 \label{app:implementation}
 
 Table~\ref{tab:keys} defines the state and command keys exchanged through \texttt{interface/schema.py} and mapped to BioSim modules in \texttt{interface/bindings.py}. On reset, \texttt{BioSimPlant} validates XML ceilings and config settings (\texttt{tickLength="1"}, \texttt{startPaused="true"}) and sends flow updates only when values change. \texttt{HybridPlant} pushes hourly thermal-model temperature to \texttt{SimEnvironment.java} via the REST endpoint added in \texttt{SimulationController.java}, feeding live cabin temperature into \texttt{Plant.java}'s thermal efficiency $\eta_T(T)$. The Docker setup runs \texttt{biosim-server} alongside a patched Node~24 \texttt{openmct-biosim} container (\texttt{scripts/openmct\_live\_showcase.py}).
 
-\begin{table}[htbp]
+\begin{table}[ht!]
     \centering
-    \small
-    \caption{State and command keys used in this report (\texttt{interface/schema.py}).}
+    \footnotesize
+    \caption{State, sensor, and command keys used in this report (\texttt{interface/schema.py}, \texttt{sensors/root\_zone.py}).}
     \label{tab:keys}
     \begin{tabular}{@{}lll@{}}
         \toprule
@@ -695,7 +702,7 @@ Table~\ref{tab:keys} defines the state and command keys exchanged through \textt
         \texttt{gh.o2\_frac} & -- & cabin $\mathrm{O}_2$ mole fraction \\
         \texttt{gh.pressure\_kPa} & $\mathrm{kPa}$ & cabin total pressure \\
         \texttt{mars.temp\_ext\_C} & $^\circ\mathrm{C}$ & exterior temperature \\
-        \texttt{power.store\_level} & $\mathrm{Wh}$ & battery energy \\
+        \texttt{power.store\_level} & $\mathrm{Wh}$ (\texttt{W*tick}) & battery energy \\
         \texttt{power.heater\_draw} & $\mathrm{W}$ & power the heater drew this tick \\
         \texttt{power.crop\_draw} & $\mathrm{W}$ & power the lamps drew this tick \\
         \texttt{co2.injected\_mol} & $\mathrm{mol}$ & $\mathrm{CO}_2$ injected this tick \\
@@ -713,11 +720,11 @@ Table~\ref{tab:keys} defines the state and command keys exchanged through \textt
     \end{tabular}
 \end{table}
 
-Table~\ref{tab:experiments} summarizes all evaluated experiments. All scripts live in \texttt{mars\_simulation/\allowbreak scripts} and support \texttt{--fake} for offline \texttt{FakePlant} execution. With \texttt{docker compose up --build biosim-server} running, results reproduce via \texttt{atmosphere\_\allowbreak fault\_\allowbreak check.py}, \texttt{root\_\allowbreak zone\_\allowbreak check.py}, \texttt{storm\_\allowbreak run.py}, \texttt{light\_\allowbreak experiment.py --reps 2}, and \texttt{final\_\allowbreak demo.py}. Falsification executes \texttt{sensor\_\allowbreak safety\_\allowbreak check.py -n 150 --local 20 --seed} $s$ ($s \in \{1..4\}$; adding \texttt{--no-failsafe} for the baseline and \texttt{--live -n 60 --local 20} for the live search), and closed-loop requirement tests run via \texttt{pytest tests/\allowbreak test\_\allowbreak sensor\_\allowbreak safety\_\allowbreak requirements.py}.
+Table~\ref{tab:experiments} summarizes all evaluated experiments. All scripts live in \texttt{mars\_simulation/\allowbreak scripts} and support \texttt{-{}-fake} for offline \texttt{FakePlant} execution. With \texttt{docker compose up -{}-build biosim-server} running, results reproduce via \texttt{atmosphere\_\allowbreak fault\_\allowbreak check.py}, \texttt{root\_\allowbreak zone\_\allowbreak check.py}, \texttt{storm\_\allowbreak run.py}, \texttt{light\_\allowbreak experiment.py -{}-reps 2}, and \texttt{final\_\allowbreak demo.py}. Falsification executes \texttt{sensor\_\allowbreak safety\_\allowbreak check.py -n 150 -{}-local 20 -{}-seed} $s$ ($s \in \{1..4\}$; adding \texttt{-{}-no-failsafe} for the baseline and \texttt{-{}-live -n 60 -{}-local 20} for the live search), and closed-loop requirement tests run via \texttt{pytest tests/\allowbreak test\_\allowbreak sensor\_\allowbreak safety\_\allowbreak requirements.py}.
 
-\begin{table}[htbp]
+\begin{table}[ht!]
     \centering
-    \small
+    \footnotesize
     \caption{Experiments. Times are in hourly ticks.}
     \label{tab:experiments}
     \begin{tabular}{@{}llll@{}}
@@ -735,6 +742,7 @@ Table~\ref{tab:experiments} summarizes all evaluated experiments. All scripts li
     \end{tabular}
 \end{table}
 
+\FloatBarrier
 \subsection*{Generative AI Disclosure}
 
 Generative AI tools, including ChatGPT and Claude, were used to assist
